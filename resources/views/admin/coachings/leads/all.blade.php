@@ -2,25 +2,97 @@
 
 @section('content')
 <style>
+    /* TOP NAVIGATION TABS */
+    .nav-tabs-dark {
+        border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        white-space: nowrap;
+        padding-bottom: 2px;
+        gap: 6px;
+    }
+    .nav-tabs-dark::-webkit-scrollbar {
+        display: none;
+    }
+    .nav-tabs-dark .nav-link {
+        color: #94a3b8;
+        border: none;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 8px 8px 0 0;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: transparent;
+    }
+    .nav-tabs-dark .nav-link:hover {
+        color: #f97316;
+        background: rgba(255, 255, 255, 0.05);
+    }
+    .nav-tabs-dark .nav-link.active {
+        color: #ffffff;
+        background: #1e293b;
+        border-bottom: 3px solid #f97316;
+    }
+
+    /* STAT CARDS */
     .stat-card {
-        background: #111827;
+        background: #131d32;
         border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 1rem;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border-radius: 14px;
+        padding: 16px;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
     }
     .stat-card:hover {
-        transform: translateY(-3px);
+        transform: translateY(-2px);
         box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
     }
-    .admin-index-table { table-layout: fixed; width: 100%; color: #e2e8f0; }
-    .admin-index-table th, .admin-index-table td { white-space: normal !important; word-break: break-word; vertical-align: middle; border-color: #334155; }
-    .admin-index-table tbody tr { background: #111827; }
-    .admin-index-table tbody tr:hover { background: #17233b; }
-    .admin-index-table thead th { background: #0f172a; color: #e2e8f0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .nav-tabs-dark { border-bottom: 2px solid #1f2937; }
-    .nav-tabs-dark .nav-link { color: #9ca3af; border: none; padding: 10px 20px; font-weight: 600; border-radius: 8px 8px 0 0; transition: all 0.2s; }
-    .nav-tabs-dark .nav-link:hover { color: #f97316; }
-    .nav-tabs-dark .nav-link.active { color: #fff; background: #1f2937; border-bottom: 3px solid #f97316; }
+
+    /* DARK TABLE STYLING - FULL CONTRAST */
+    .admin-index-table {
+        width: 100%;
+        --bs-table-bg: #131d32 !important;
+        --bs-table-striped-bg: #131d32 !important;
+        --bs-table-hover-bg: #1e293b !important;
+        --bs-table-color: #f1f5f9 !important;
+        background-color: #131d32 !important;
+        color: #f1f5f9 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        margin-bottom: 0;
+    }
+    .admin-index-table th, 
+    .admin-index-table td {
+        background-color: #131d32 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        color: #f1f5f9 !important;
+        padding: 14px 16px;
+        vertical-align: middle;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+    .admin-index-table thead th {
+        background-color: #0f172a !important;
+        color: #94a3b8 !important;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        font-weight: 700;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.12) !important;
+    }
+    .admin-index-table tbody tr {
+        background-color: #131d32 !important;
+        transition: background-color 0.2s ease;
+    }
+    .admin-index-table tbody tr:hover td {
+        background-color: #1a2744 !important;
+    }
 </style>
 
 <div class="container-fluid py-4">
@@ -190,9 +262,9 @@
     </div>
 
     <!-- Leads Table -->
-    <div class="card bg-dark border-secondary rounded-3 shadow-sm overflow-hidden">
+    <div class="card rounded-3 shadow-sm overflow-hidden border-0" style="background: #131d32; border: 1px solid rgba(255, 255, 255, 0.08) !important;">
         <div class="table-responsive">
-            <table class="table admin-index-table mb-0">
+            <table class="table table-dark table-hover align-middle admin-index-table mb-0">
                 <thead>
                     <tr>
                         <th style="width: 50px;">#ID</th>

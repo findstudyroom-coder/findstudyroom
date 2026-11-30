@@ -108,6 +108,10 @@ class CommandoGalleryController extends Controller
 
         CommandoGallery::create($validated);
 
+        if (auth('coaching_admin')->check()) {
+            return redirect()->route('coaching.gallery.index')->with('success', 'Studio Gallery image added successfully.');
+        }
+
         return redirect()->route('commando-galleries.index')->with('success', 'Studio Gallery image added successfully.');
     }
 
@@ -172,6 +176,10 @@ class CommandoGalleryController extends Controller
 
         $gallery->update($validated);
 
+        if (auth('coaching_admin')->check()) {
+            return redirect()->route('coaching.gallery.index')->with('success', 'Studio Gallery image updated successfully.');
+        }
+
         return redirect()->route('commando-galleries.index')->with('success', 'Studio Gallery image updated successfully.');
     }
 
@@ -187,6 +195,10 @@ class CommandoGalleryController extends Controller
         }
 
         $gallery->delete();
+
+        if (auth('coaching_admin')->check()) {
+            return redirect()->route('coaching.gallery.index')->with('success', 'Studio Gallery photo deleted successfully.');
+        }
 
         return redirect()->route('commando-galleries.index')->with('success', 'Studio Gallery photo deleted successfully.');
     }

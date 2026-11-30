@@ -1,15 +1,16 @@
 @extends('master')
 
 @php
-    $cName = $coaching->coaching_name ?? 'The Movement';
-    $cType = $coaching->coaching_type ?? 'Hybrid Dojo & Mindfulness Sanctuary';
-    $cCity = $coaching->city ?? 'Alwar';
-    $cPhone = preg_replace('/[^0-9]/', '', $coaching->whatsapp_number ?? $coaching->mobile_number ?? '919876543210');
-    $cAddress = $coaching->full_address ?? ($coaching->area_locality ? $coaching->area_locality . ', ' . $cCity : 'Nehru Park Enclave, Alwar, RJ');
+    $coaching = $coaching ?? \App\Models\Coaching::first() ?? new \App\Models\Coaching();
+    $cName = $coaching?->coaching_name ?: 'The Movement';
+    $cType = $coaching?->coaching_type ?: 'Hybrid Dojo & Mindfulness Sanctuary';
+    $cCity = $coaching?->city ?: 'Alwar';
+    $cPhone = preg_replace('/[^0-9]/', '', $coaching?->whatsapp_number ?: ($coaching?->mobile_number ?: '919876543210'));
+    $cAddress = $coaching?->full_address ?: ($coaching?->area_locality ? $coaching->area_locality . ', ' . $cCity : 'Nehru Park Enclave, Alwar, RJ');
 @endphp
 
 @section('title', $cName . ' — ' . $cType . ' | ' . $cCity)
-@section('meta_description', $coaching->short_description ?? ($coaching->description ?? ('Operating as ' . $cCity . '\'s flagship movement sanctuary, ' . $cName . ' bridges traditional martial arts with restorative yogic physiology.')))
+@section('meta_description', $coaching?->short_description ?: ($coaching?->description ?: ('Operating as ' . $cCity . '\'s flagship movement sanctuary, ' . $cName . ' bridges traditional martial arts with restorative yogic physiology.')))
 
 @push('head')
 <style>

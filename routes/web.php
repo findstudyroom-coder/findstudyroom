@@ -311,7 +311,9 @@ Route::get('/the-movement', [\App\Http\Controllers\Website\WebsiteController::cl
 Route::get('/sports-and-hobby', [\App\Http\Controllers\Website\WebsiteController::class, 'sportsAndHobby'])->name('sports-hobby');
 Route::get('/sports-hobby', function() { return redirect()->route('sports-hobby'); });
 Route::get('/coaching', function() { return redirect()->route('sports-hobby'); });
-Route::get('/coaching/{slug}', [\App\Http\Controllers\Website\WebsiteController::class, 'showCoaching'])->name('coaching.show');
+Route::get('/coaching/{slug}', [\App\Http\Controllers\Website\WebsiteController::class, 'showCoaching'])
+    ->where('slug', '^(?!login|logout|dashboard|profile|leads|classes|instructors|schedules|plans|gallery).*$')
+    ->name('coaching.show');
 Route::get('/movement-studio', [\App\Http\Controllers\Website\WebsiteController::class, 'theMovement'])->name('movement.studio');
 Route::get('/tutor/{identifier}', [WebsiteController::class, 'tutorDetails'])->name('tutor.details');
 Route::get('/libraries/load-more', [WebsiteController::class, 'loadMoreLibraries'])->name('libraries.loadMore');

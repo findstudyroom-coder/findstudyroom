@@ -426,6 +426,10 @@ public function about()
         $coachingId = $coaching ? $coaching->id : 1;
         $coachingName = $coaching ? $coaching->coaching_name : 'The Movement';
 
+        if (!$coaching) {
+            $coaching = \App\Models\Coaching::find($coachingId) ?: \App\Models\Coaching::first();
+        }
+
         $commandoClasses = \App\Models\CommandoClass::where('status', 1)
             ->where(function($q) use ($coachingId, $coachingName) {
                 $q->where('coaching_id', $coachingId)->orWhere('coaching_name', $coachingName);
