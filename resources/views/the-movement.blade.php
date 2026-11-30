@@ -666,7 +666,7 @@
                                     </div>
 
                                     <div class="flex items-baseline gap-1">
-                                        <span class="text-3xl font-black text-slate-900 font-display">{{ $plan->price }}</span>
+                                        <span class="text-3xl font-black text-slate-900 font-display">{{ $plan->display_price }}</span>
                                         <span class="text-xs text-slate-500 font-medium">{{ $plan->billing_period ?: '/month' }}</span>
                                     </div>
 
@@ -699,7 +699,7 @@
                                     </div>
 
                                     <div class="flex items-baseline gap-1">
-                                        <span class="text-3xl font-black text-slate-900 font-display">{{ $plan->price }}</span>
+                                        <span class="text-3xl font-black text-slate-900 font-display">{{ $plan->display_price }}</span>
                                         <span class="text-xs text-slate-500 font-medium">{{ $plan->billing_period ?: '/month' }}</span>
                                     </div>
 

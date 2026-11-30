@@ -41,6 +41,51 @@ class CommandoPlan extends Model
     }
 
     /**
+     * Formatted display price (handles strings like ₹2,499, numbers, or text)
+     */
+    public function getDisplayPriceAttribute(): string
+    {
+        $price = trim((string)$this->price);
+        if ($price === '') {
+            return '₹0';
+        }
+
+        // Fix any legacy question mark encoding issue from seeders (e.g. ?2,499 -> ₹2,499)
+        if (str_starts_with($price, '?')) {
+            $price = '₹' . ltrim($price, '?');
+        }
+
+        // If it already has currency symbol or prefix
+        if (preg_match('/^[₹$]|^(Rs\.?|INR)/i', $price)) {
+            return $price;
+        }
+
+        // Clean commas/whitespace and check if numeric
+        $clean = str_replace([',', ' '], '', $price);
+        if (is_numeric($clean)) {
+            return '₹' . number_format((float)$clean);
+        }
+
+        return '₹' . $price;
+    }
+
+    /**
+     * Backward-compatible alias for description
+     */
+    public function getDescriptionAttribute(): ?string
+    {
+        return $this->subtitle;
+    }
+
+    /**
+     * Backward-compatible alias for duration
+     */
+    public function getDurationAttribute(): ?string
+    {
+        return $this->billing_period;
+    }
+
+    /**
      * Get features as a clean array
      */
     public function getFeaturesListAttribute(): array
