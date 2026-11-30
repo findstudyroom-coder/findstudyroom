@@ -30,6 +30,19 @@
     .schedule-row:hover td {
         background-color: rgba(239, 246, 255, 0.5);
     }
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    .cursor-grab {
+        cursor: grab;
+    }
+    .cursor-grabbing {
+        cursor: grabbing;
+    }
 </style>
 @endpush
 
@@ -348,57 +361,67 @@
 <!-- REST OF THE PAGE: CLEAN LIGHT THEME (NO BACKGROUND IMAGE) -->
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
 
-    <!-- 3. CORE DISCIPLINES & LOCATION INFO (Dynamic Commando Classes) -->
+    <!-- 3. CORE DISCIPLINES & LOCATION INFO (Dynamic Commando Classes Automatic Slider) -->
     @php
         if (!isset($commandoClasses) || $commandoClasses->isEmpty()) {
             $commandoClasses = \App\Models\CommandoClass::where('status', 1)->orderBy('order_no', 'asc')->get();
         }
         $studioLocation = $commandoClasses->firstWhere('location_address', '!=', null) ?? $commandoClasses->first();
+
+        // Duplicate classes if needed for seamless infinite automatic sliding across any screen width
+        $sliderClasses = $commandoClasses;
+        if ($commandoClasses->count() > 0 && $commandoClasses->count() < 6) {
+            $sliderClasses = $commandoClasses->concat($commandoClasses);
+            if ($sliderClasses->count() < 6) {
+                $sliderClasses = $sliderClasses->concat($commandoClasses);
+            }
+        }
     @endphp
     <section id="disciplines" class="space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            <!-- 8 Cols: Core Disciplines Cards -->
-            <div class="lg:col-span-8 space-y-6">
-                <div>
-                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-blue-600 mb-1">CURRICULUM MODULES</div>
-                    <h2 class="font-display text-2xl font-bold text-slate-900">Core Disciplines</h2>
-                    <p class="text-xs text-slate-500 mt-1">Structured progressions from fundamentals to advanced application</p>
-                </div>
+        <!-- Header with Title (No Arrows) -->
+        <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-blue-600 mb-1">CURRICULUM MODULES</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Core Disciplines</h2>
+            <p class="text-xs text-slate-500 mt-1">Structured progressions from fundamentals to advanced application</p>
+        </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-                    @forelse($commandoClasses as $cc)
-                        @php
-                            $theme = $cc->theme_config;
-                        @endphp
-                        <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between group">
-                            <div>
-                                <div class="w-12 h-12 rounded-2xl {{ $theme['icon_bg'] }} border flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-sm">
-                                    {!! $cc->rendered_icon !!}
-                                </div>
-                                <h3 class="font-display text-lg font-bold text-slate-900 {{ $theme['hover_title'] }} transition">{{ $cc->title }}</h3>
-                                @if($cc->tag)
-                                    <div class="text-[10px] font-extrabold {{ $theme['tag_text'] }} uppercase tracking-wider mt-0.5 mb-2.5">{{ $cc->tag }}</div>
-                                @endif
-                                <p class="text-xs text-slate-600 leading-relaxed">
-                                    {{ $cc->description }}
-                                </p>
+        <!-- Core Disciplines Automatic Horizontal Slider Track -->
+        <div id="disciplinesSliderWrapper" class="overflow-hidden py-3 px-1 -mx-1 select-none">
+            <div id="disciplinesTrack" data-original-count="{{ $commandoClasses->count() }}" class="flex gap-5 cursor-grab will-change-transform">
+                @forelse($sliderClasses as $cc)
+                    @php
+                        $theme = $cc->theme_config;
+                    @endphp
+                    <div class="discipline-card flex-shrink-0 w-[290px] sm:w-[330px] md:w-[360px] lg:w-[380px] glass-panel rounded-3xl p-6 flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl {{ $theme['icon_bg'] }} border flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-sm">
+                                {!! $cc->rendered_icon !!}
                             </div>
-                            <div class="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-                                <span class="font-bold text-slate-800">⏱ {{ $cc->duration ?: '60 MIN' }}</span>
-                                <span class="px-2.5 py-0.5 rounded-full {{ $theme['badge'] }} font-bold border">{{ $cc->level ?: 'ALL BELT TIERS' }}</span>
-                            </div>
+                            <h3 class="font-display text-lg font-bold text-slate-900 {{ $theme['hover_title'] }} transition">{{ $cc->title }}</h3>
+                            @if($cc->tag)
+                                <div class="text-[10px] font-extrabold {{ $theme['tag_text'] }} uppercase tracking-wider mt-0.5 mb-2.5">{{ $cc->tag }}</div>
+                            @endif
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                {{ $cc->description }}
+                            </p>
                         </div>
-                    @empty
-                        <div class="col-span-3 text-center py-10 bg-slate-50 rounded-2xl border border-slate-200 text-slate-500 text-xs">
-                            🥋 Commando classes are currently being scheduled. Check back shortly.
+                        <div class="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                            <span class="font-bold text-slate-800">⏱ {{ $cc->duration ?: '60 MIN' }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full {{ $theme['badge'] }} font-bold border">{{ $cc->level ?: 'ALL BELT TIERS' }}</span>
                         </div>
-                    @endforelse
-                </div>
+                    </div>
+                @empty
+                    <div class="w-full text-center py-10 bg-slate-50 rounded-2xl border border-slate-200 text-slate-500 text-xs">
+                        🥋 Commando classes are currently being scheduled. Check back shortly.
+                    </div>
+                @endforelse
             </div>
+        </div>
 
-            <!-- 4 Cols: Location & Operational Info Box -->
-            <div class="lg:col-span-4">
+        {{-- 
+        <!-- Location & Operational Info Box (Commented) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-12">
                 <div class="glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
                     
                     <!-- Address -->
@@ -461,6 +484,7 @@
                 </div>
             </div>
         </div>
+        --}}
     </section>
 
     <!-- 4. MEET THE MASTER INSTRUCTORS (Dynamic) -->
@@ -821,6 +845,150 @@
 
     // Dynamic AJAX submission for Commando Classes Free Trial
     document.addEventListener('DOMContentLoaded', function() {
+        // Core Disciplines Buttery-Smooth Automatic Slider (2-second interval)
+        const wrapper = document.getElementById('disciplinesSliderWrapper');
+        const track = document.getElementById('disciplinesTrack');
+
+        if (wrapper && track) {
+            const originalCount = parseInt(track.dataset.originalCount || '3', 10);
+            let currentIndex = 0;
+            let autoTimer = null;
+            let isUserInteracting = false;
+            let isResetting = false;
+
+            function getStep() {
+                const card = track.querySelector('.discipline-card');
+                if (!card) return 380;
+                const style = window.getComputedStyle(track);
+                const gap = parseFloat(style.columnGap || style.gap || '20');
+                return card.offsetWidth + gap;
+            }
+
+            function setPosition(animate = true) {
+                if (animate) {
+                    track.style.transition = 'transform 650ms cubic-bezier(0.25, 1, 0.5, 1)';
+                } else {
+                    track.style.transition = 'none';
+                }
+                const step = getStep();
+                track.style.transform = `translateX(-${currentIndex * step}px)`;
+            }
+
+            function slideNext() {
+                if (isUserInteracting || isResetting) return;
+
+                currentIndex++;
+                setPosition(true);
+
+                // If reached or passed the cloned duplicate point
+                if (currentIndex >= originalCount) {
+                    isResetting = true;
+                    // After the 650ms smooth transition ends, instantly reset to 0
+                    setTimeout(() => {
+                        currentIndex = 0;
+                        setPosition(false);
+                        isResetting = false;
+                    }, 680);
+                }
+            }
+
+            function startTimer() {
+                stopTimer();
+                autoTimer = setInterval(slideNext, 2000);
+            }
+
+            function stopTimer() {
+                if (autoTimer) {
+                    clearInterval(autoTimer);
+                    autoTimer = null;
+                }
+            }
+
+            // Pause on hover
+            wrapper.addEventListener('mouseenter', function () {
+                isUserInteracting = true;
+                stopTimer();
+            });
+
+            wrapper.addEventListener('mouseleave', function () {
+                isUserInteracting = false;
+                startTimer();
+            });
+
+            // Pause on touch
+            wrapper.addEventListener('touchstart', function () {
+                isUserInteracting = true;
+                stopTimer();
+            }, { passive: true });
+
+            wrapper.addEventListener('touchend', function () {
+                isUserInteracting = false;
+                startTimer();
+            }, { passive: true });
+
+            // Window resize handler to maintain exact pixel positioning
+            window.addEventListener('resize', function () {
+                setPosition(false);
+            });
+
+            // Touch Swipe & Mouse Drag
+            let isDown = false;
+            let startX = 0;
+            let dragDistance = 0;
+
+            function handleDragStart(x) {
+                if (isResetting) return;
+                isDown = true;
+                isUserInteracting = true;
+                stopTimer();
+                startX = x;
+                dragDistance = 0;
+                track.style.transition = 'none';
+                track.classList.add('cursor-grabbing');
+                track.classList.remove('cursor-grab');
+            }
+
+            function handleDragMove(x) {
+                if (!isDown) return;
+                dragDistance = x - startX;
+                const step = getStep();
+                track.style.transform = `translateX(-${currentIndex * step - dragDistance}px)`;
+            }
+
+            function handleDragEnd() {
+                if (!isDown) return;
+                isDown = false;
+                track.classList.remove('cursor-grabbing');
+                track.classList.add('cursor-grab');
+
+                const threshold = 60;
+                if (dragDistance < -threshold) {
+                    slideNext();
+                } else if (dragDistance > threshold) {
+                    currentIndex = currentIndex > 0 ? currentIndex - 1 : originalCount - 1;
+                    setPosition(true);
+                } else {
+                    setPosition(true);
+                }
+
+                setTimeout(() => {
+                    isUserInteracting = false;
+                    startTimer();
+                }, 1000);
+            }
+
+            track.addEventListener('mousedown', (e) => handleDragStart(e.pageX));
+            window.addEventListener('mousemove', (e) => { if (isDown) handleDragMove(e.pageX); });
+            window.addEventListener('mouseup', () => { if (isDown) handleDragEnd(); });
+
+            track.addEventListener('touchstart', (e) => handleDragStart(e.touches[0].pageX), { passive: true });
+            track.addEventListener('touchmove', (e) => handleDragMove(e.touches[0].pageX), { passive: true });
+            track.addEventListener('touchend', handleDragEnd);
+
+            // Start 2-second automatic sliding
+            startTimer();
+        }
+
         const trialForm = document.getElementById('commando-trial-form');
         const successBox = document.getElementById('trial-success');
         const errorBox = document.getElementById('trial-error');
