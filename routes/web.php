@@ -430,6 +430,10 @@ Route::get('/commando-trials', [\App\Http\Controllers\Admin\CommandoTrialControl
 Route::post('/commando-trials/{id}/status', [\App\Http\Controllers\Admin\CommandoTrialController::class, 'updateStatus'])->name('commando-trials.updateStatus');
 Route::delete('/commando-trials/{id}', [\App\Http\Controllers\Admin\CommandoTrialController::class, 'destroy'])->name('commando-trials.destroy');
 Route::get('/commando-trials-export', [\App\Http\Controllers\Admin\CommandoTrialController::class, 'exportCsv'])->name('commando-trials.export');
+// 📌 Home Hero Dynamic Banners CRUD
+Route::resource('home-banners', \App\Http\Controllers\Admin\HomeBannerController::class);
+Route::post('/home-banners/{id}/toggle-status', [\App\Http\Controllers\Admin\HomeBannerController::class, 'toggleStatus'])->name('home-banners.toggle-status');
+
 Route::get('/users', [UserController::class, 'index'])->name('users.index');
 Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 Route::resource('students', \App\Http\Controllers\Admin\StudentController::class)->middleware('can:students.view');

@@ -201,6 +201,14 @@
             </ul>
         </li>
         @endif
+
+        @if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Admin') || auth()->user()->hasRole('Sub Admin'))
+        <li class="{{ request()->routeIs('home-banners.*') ? 'active' : '' }}">
+            <a href="{{ route('home-banners.index') }}">
+                <i class="fas fa-images" style="color: #f59e0b;"></i> Home Banners
+            </a>
+        </li>
+        @endif
         
         @can('users.view')
         <li class="{{ request()->routeIs('users.*') ? 'active' : '' }}">

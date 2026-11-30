@@ -113,70 +113,144 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
 }
 </style>
 @php
-    $heroImages = [
-        'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2000&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1513258496099-48168024aec0?q=80&w=2000&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2000&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1577415124269-fc1140a69e91?q=80&w=2000&auto=format&fit=crop'
-    ];
+    if (isset($homeBanners) && $homeBanners->count() > 0) {
+        $bannerSlides = $homeBanners->map(function($b) {
+            return [
+                'tag' => $b->tag ?: 'SPOTLIGHT',
+                'tag_border' => $b->tag_border ?: 'border-teal-400/50 bg-teal-500/10 text-teal-300',
+                'title_pre' => $b->title_pre,
+                'highlight' => $b->highlight,
+                'title_post' => $b->title_post,
+                'desc' => '',
+                'btn_text' => $b->btn_text ?: 'Explore Now',
+                'btn_link' => $b->link_url,
+                'bg_img' => $b->image_url,
+            ];
+        })->toArray();
+    } else {
+        $bannerSlides = [
+            [
+                'tag' => 'COACHING SPOTLIGHT',
+                'tag_border' => 'border-teal-400/50 bg-teal-500/10 text-teal-300',
+                'title_pre' => 'Top ',
+                'highlight' => 'UPSC, NEET & JEE',
+                'title_post' => ' Coaching',
+                'btn_text' => 'Explore Coaching',
+                'btn_link' => url('/the-movement'),
+                'bg_img' => 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2000&auto=format&fit=crop'
+            ],
+            [
+                'tag' => 'PREMIUM STUDY SPACES',
+                'tag_border' => 'border-cyan-400/50 bg-cyan-500/10 text-cyan-300',
+                'title_pre' => 'Book Silent ',
+                'highlight' => 'AC Reading',
+                'title_post' => ' Rooms',
+                'btn_text' => 'Find Study Rooms',
+                'btn_link' => route('libraries.all'),
+                'bg_img' => 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2000&auto=format&fit=crop'
+            ],
+            [
+                'tag' => '1-ON-1 PERSONAL MENTORS',
+                'tag_border' => 'border-emerald-400/50 bg-emerald-500/10 text-emerald-300',
+                'title_pre' => 'Learn from ',
+                'highlight' => 'Certified Top',
+                'title_post' => ' Tutors',
+                'btn_text' => 'Find Expert Tutors',
+                'btn_link' => route('tutors.all'),
+                'bg_img' => 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2000&auto=format&fit=crop'
+            ],
+            [
+                'tag' => 'MARTIAL ARTS & WELLNESS',
+                'tag_border' => 'border-amber-400/50 bg-amber-500/10 text-amber-300',
+                'title_pre' => 'Explore Elite ',
+                'highlight' => 'Combat & Yoga',
+                'title_post' => ' Academy',
+                'btn_text' => 'Explore Academy',
+                'btn_link' => route('sports-hobby'),
+                'bg_img' => 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=2000&auto=format&fit=crop'
+            ]
+        ];
+    }
 @endphp
 
-<section class="relative min-h-[500px] flex items-center overflow-hidden">
-  <!-- Background Slider -->
+<!-- HERO SECTION WITH DYNAMIC BANNER (Compact & No Slider Signs) -->
+<section class="relative min-h-[400px] lg:min-h-[440px] flex items-center overflow-hidden bg-[#071322]">
+  <!-- Dynamic Background Slider -->
   <div class="absolute inset-0 z-0">
-    @foreach($heroImages as $index => $img)
-      <div class="hero-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out {{ $index == 0 ? 'opacity-100' : 'opacity-0' }}" style="background-image: url('{{ $img }}');"></div>
+    @foreach($bannerSlides as $index => $slide)
+      <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out {{ $index == 0 ? 'opacity-100' : 'opacity-0' }}" style="background-image: url('{{ $slide['bg_img'] }}');"></div>
     @endforeach
   </div>
   
-  <!-- Overlay -->
-  <div class="absolute inset-0 bg-gradient-to-r from-gray-900/95 via-gray-900/70 to-gray-900/40 z-0"></div>
-  
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10 w-full flex flex-col lg:flex-row items-center justify-between gap-12">
-    
-    <!-- Left Content -->
-    <div class="w-full lg:w-1/2 text-left animate-slide-up">
-      <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-5 leading-tight tracking-tight">
-        Find the Best Study <br> Library Near You
-      </h1>
-      
-      <p class="text-lg text-gray-200 mb-8 max-w-xl font-light">
-       
-    Connect with expert tutors, discover top coaching institutes, and access online courses. Your educational journey starts here.
-    </p>
+  <!-- Sleek Dark Navy Gradient Overlay matching Stitch Design -->
+  <div class="absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 z-0"></div>
 
-      <!-- Badges -->
-      <div class="flex flex-wrap gap-3">
-        <span class="rounded-full border border-white/30 bg-white/10 backdrop-blur-md px-4 py-2 text-sm text-white flex items-center gap-2"><svg class="w-4 h-4 text-teal-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> 1,450+ Study Libraries</span>
-        <span class="rounded-full border border-white/30 bg-white/10 backdrop-blur-md px-4 py-2 text-sm text-white flex items-center gap-2"><svg class="w-4 h-4 text-teal-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> Top Tutors</span>
-        <!-- <span class="rounded-full border border-white/30 bg-white/10 backdrop-blur-md px-4 py-2 text-sm text-white flex items-center gap-2"><svg class="w-4 h-4 text-teal-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> Instant Booking</span>
-      -->
+  <!-- Ambient Glow Effects -->
+  <div class="absolute -top-28 -left-28 w-96 h-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none z-0"></div>
+  <div class="absolute -bottom-28 right-1/4 w-96 h-96 bg-yellow-400/10 rounded-full blur-3xl pointer-events-none z-0"></div>
+  
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 relative z-10 w-full flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10">
+    
+    <!-- Left Content: Dynamic Auto-Sliding Banner -->
+    <div class="w-full lg:w-1/2 text-left relative flex flex-col justify-center" id="heroBannerWrapper">
+      
+      <!-- Slide Track -->
+      <div class="relative w-full min-h-[170px] sm:min-h-[190px]">
+        @foreach($bannerSlides as $idx => $slide)
+          <div class="hero-text-slide transition-all duration-500 ease-out {{ $idx === 0 ? 'opacity-100 translate-x-0 relative z-10' : 'opacity-0 translate-x-6 absolute inset-0 pointer-events-none z-0' }}" data-slide="{{ $idx }}">
+            
+            <!-- Pill Tag -->
+            <div class="mb-3">
+              <span class="border {{ $slide['tag_border'] }} uppercase tracking-wider text-[11px] font-extrabold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-ping"></span>
+                {{ $slide['tag'] }}
+              </span>
+            </div>
+
+            <!-- Title with Signature Yellow Highlight from Design -->
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white mb-5 leading-tight tracking-tight">
+              {{ $slide['title_pre'] }}<span class="bg-[#fef08a] text-slate-900 px-2.5 py-0.5 rounded-lg inline-block my-0.5 font-black shadow-sm">{{ $slide['highlight'] }}</span>{{ $slide['title_post'] }}
+            </h1>
+            
+            {{-- Description text commented out for compact sleek height: {{ $slide['desc'] ?? '' }} --}}
+
+            <!-- Yellow CTA Button -->
+            <div>
+              <a href="{{ $slide['btn_link'] }}" class="bg-[#fde047] hover:bg-yellow-400 text-slate-950 font-bold px-6 py-2.5 rounded-full inline-flex items-center gap-2 shadow-lg shadow-yellow-400/20 hover:shadow-yellow-400/40 transition-all transform hover:-translate-y-0.5 text-sm sm:text-base">
+                <span>{{ $slide['btn_text'] }}</span>
+                <svg class="w-4 h-4 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </a>
+            </div>
+
+          </div>
+        @endforeach
       </div>
+
     </div>
 
-    <!-- Right Content (Search Box) -->
-    <div class="w-full lg:w-1/2 relative lg:-mt-6">
+    <!-- Right Content (Search Box - Compact & Aligned) -->
+    <div class="w-full lg:w-1/2 relative">
       
-      <div class="w-full max-w-md mx-auto lg:mx-0 lg:ml-auto animate-slide-up stagger-3 bg-white rounded-[1.5rem] p-6 lg:p-7 shadow-2xl">
+      <div class="w-full max-w-md mx-auto lg:mx-0 lg:ml-auto animate-slide-up stagger-3 bg-white rounded-2xl p-5 sm:p-6 shadow-2xl">
         
-        <h2 class="text-xl lg:text-2xl font-bold text-gray-900 mb-5">Search The Right Study Space</h2>
+        <h2 class="text-lg lg:text-xl font-bold text-gray-900 mb-4">Search The Right Study Space</h2>
 
         <!-- Tabs -->
-        <div class="flex items-center gap-6 border-b border-gray-100 mb-5" id="searchTabs">
-            <button type="button" data-tab="tab-type" class="search-tab-btn pb-3 text-teal-600 font-bold border-b-2 border-teal-600 text-[13px] uppercase tracking-wide">TYPE</button>
-            <button type="button" data-tab="tab-location" class="search-tab-btn pb-3 text-gray-400 font-semibold hover:text-gray-600 transition text-[13px] uppercase tracking-wide">LOCATION</button>
-            <button type="button" data-tab="tab-budget" class="search-tab-btn pb-3 text-gray-400 font-semibold hover:text-gray-600 transition text-[13px] uppercase tracking-wide">BUDGET</button>
+        <div class="flex items-center gap-6 border-b border-gray-100 mb-4" id="searchTabs">
+            <button type="button" data-tab="tab-type" class="search-tab-btn pb-2.5 text-teal-600 font-bold border-b-2 border-teal-600 text-[12px] uppercase tracking-wide">TYPE</button>
+            <button type="button" data-tab="tab-location" class="search-tab-btn pb-2.5 text-gray-400 font-semibold hover:text-gray-600 transition text-[12px] uppercase tracking-wide">LOCATION</button>
+            <button type="button" data-tab="tab-budget" class="search-tab-btn pb-2.5 text-gray-400 font-semibold hover:text-gray-600 transition text-[12px] uppercase tracking-wide">BUDGET</button>
         </div>
 
-        <form action="{{ route('search') }}" method="GET" class="flex flex-col gap-4" id="searchHeroForm">
+        <form action="{{ route('search') }}" method="GET" class="flex flex-col gap-3.5" id="searchHeroForm">
           
           <input type="hidden" name="type" id="hiddenType">
           
           <!-- Type Tab Content -->
           <div id="tab-type" class="search-tab-content relative w-full block">
             <div class="relative bg-white border border-gray-300 rounded-lg flex items-center shadow-sm">
-               <input type="text" id="typeSearchInput" placeholder="Search Library Type..." class="w-full bg-transparent px-4 py-3 text-sm lg:text-base text-gray-900 focus:outline-none placeholder-gray-500 rounded-lg" autocomplete="off">
-               <div class="px-4 text-gray-400">
+               <input type="text" id="typeSearchInput" placeholder="Search Library Type..." class="w-full bg-transparent px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none placeholder-gray-500 rounded-lg" autocomplete="off">
+               <div class="px-3.5 text-gray-400">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                </div>
             </div>
@@ -187,19 +261,19 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
           <!-- Location Tab Content -->
           <div id="tab-location" class="search-tab-content hidden flex-col gap-3 w-full">
              <div class="relative bg-white border border-gray-300 rounded-lg flex items-center shadow-sm">
-                <select name="state_id" id="stateSelect" class="w-full bg-transparent px-4 py-3 text-sm lg:text-base text-gray-900 focus:outline-none rounded-lg appearance-none cursor-pointer">
+                <select name="state_id" id="stateSelect" class="w-full bg-transparent px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none rounded-lg appearance-none cursor-pointer">
                     <option value="">Select State</option>
                 </select>
-                <div class="absolute right-4 text-gray-400 pointer-events-none">
+                <div class="absolute right-3.5 text-gray-400 pointer-events-none">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </div>
              </div>
              
              <div class="relative bg-white border border-gray-300 rounded-lg flex items-center shadow-sm">
-                <select name="district_id" id="districtSelect" class="w-full bg-transparent px-4 py-3 text-sm lg:text-base text-gray-900 focus:outline-none rounded-lg appearance-none cursor-pointer" disabled>
+                <select name="district_id" id="districtSelect" class="w-full bg-transparent px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none rounded-lg appearance-none cursor-pointer" disabled>
                     <option value="">Select District/City</option>
                 </select>
-                <div class="absolute right-4 text-gray-400 pointer-events-none">
+                <div class="absolute right-3.5 text-gray-400 pointer-events-none">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </div>
              </div>
@@ -208,7 +282,7 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
           <!-- Budget Tab Content -->
           <div id="tab-budget" class="search-tab-content hidden w-full">
              <div class="relative bg-white border border-gray-300 rounded-lg flex items-center shadow-sm">
-                <select name="budget" id="budgetSelect" class="w-full bg-transparent px-4 py-3 text-sm lg:text-base text-gray-900 focus:outline-none rounded-lg appearance-none cursor-pointer">
+                <select name="budget" id="budgetSelect" class="w-full bg-transparent px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none rounded-lg appearance-none cursor-pointer">
                     <option value="">Select Budget</option>
                     <option value="Under ₹500">Under ₹500</option>
                     <option value="₹500–1000">₹500–1000</option>
@@ -216,18 +290,18 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
                     <option value="₹1500–2000">₹1500–2000</option>
                     <option value="Above ₹2000">Above ₹2000</option>
                 </select>
-                <div class="absolute right-4 text-gray-400 pointer-events-none">
+                <div class="absolute right-3.5 text-gray-400 pointer-events-none">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </div>
              </div>
           </div>
 
-          <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-lg py-3.5 font-bold text-sm transition-colors shadow mt-2">
+          <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-lg py-3 font-bold text-sm transition-colors shadow mt-1">
             Search
           </button>
         </form>
 
-        <div class="mt-5 text-center">
+        <div class="mt-4 text-center">
             <a href="{{ route('libraries.all') }}" class="text-teal-600 font-bold text-xs hover:underline inline-flex items-center gap-1">
                 Find All Libraries <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </a>
@@ -239,22 +313,145 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
   </div>
 </section>
 
+<!-- 4 CATEGORY PILLS BAR (From Design) -->
+<section class="bg-[#071322] pb-8 pt-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      
+      <!-- 1. Libraries -->
+      <a href="{{ route('libraries.all') }}" class="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#1e293b] hover:bg-[#334155] border border-white/10 transition-all shadow">
+        <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-teal-400 shrink-0 group-hover:scale-110 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <div class="overflow-hidden">
+          <div class="text-white font-bold text-sm truncate">Libraries</div>
+          <div class="text-xs text-slate-400 truncate">3,420+ verified</div>
+        </div>
+      </a>
+
+      <!-- 2. Tutors -->
+      <a href="{{ route('tutors.all') }}" class="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#0d9488] hover:bg-[#0f766e] border border-teal-400/20 transition-all shadow">
+        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </div>
+        <div class="overflow-hidden">
+          <div class="text-white font-bold text-sm truncate">Tutors</div>
+          <div class="text-xs text-teal-100 truncate">1-on-1 tuition</div>
+        </div>
+      </a>
+
+      <!-- 3. Coaching -->
+      <a href="{{ url('/the-movement') }}" class="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#d97706] hover:bg-[#b45309] border border-amber-400/20 transition-all shadow">
+        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+        </div>
+        <div class="overflow-hidden">
+          <div class="text-white font-bold text-sm truncate">Coaching</div>
+          <div class="text-xs text-amber-100 truncate">UPSC, NEET &amp; JEE</div>
+        </div>
+      </a>
+
+      <!-- 4. Sports & Hobby -->
+      <a href="{{ route('sports-hobby') }}" class="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#fef3c7] hover:bg-[#fde68a] border border-amber-300 transition-all shadow">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-800 shrink-0 group-hover:scale-110 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div class="overflow-hidden">
+          <div class="text-slate-900 font-bold text-sm flex items-center gap-1.5 truncate">
+            <span>Sports &amp; hobby</span>
+            <span class="bg-amber-600 text-white text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full shrink-0">New</span>
+          </div>
+          <div class="text-xs text-amber-800 truncate">Music, chess &amp; more</div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- DYNAMIC BANNER AUTO-ROTATION JAVASCRIPT -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const slides = document.querySelectorAll('.hero-slide');
+    const textSlides = document.querySelectorAll('.hero-text-slide');
+    const bgSlides = document.querySelectorAll('.hero-bg-slide');
+    const wrapper = document.getElementById('heroBannerWrapper');
+
     let currentSlide = 0;
-    
-    if(slides.length > 1) {
-        setInterval(() => {
-            slides[currentSlide].classList.remove('opacity-100');
-            slides[currentSlide].classList.add('opacity-0');
-            
-            currentSlide = (currentSlide + 1) % slides.length;
-            
-            slides[currentSlide].classList.remove('opacity-0');
-            slides[currentSlide].classList.add('opacity-100');
-        }, 5000);
+    const totalSlides = textSlides.length;
+    let autoSlideTimer = null;
+
+    if (totalSlides <= 1) return;
+
+    function showSlide(index) {
+        if (index < 0) index = totalSlides - 1;
+        if (index >= totalSlides) index = 0;
+        currentSlide = index;
+
+        // Transition Text Slides
+        textSlides.forEach((slide, idx) => {
+            if (idx === currentSlide) {
+                slide.classList.remove('opacity-0', 'translate-x-6', 'pointer-events-none', 'z-0');
+                slide.classList.add('opacity-100', 'translate-x-0', 'relative', 'z-10');
+            } else {
+                slide.classList.remove('opacity-100', 'translate-x-0', 'relative', 'z-10');
+                slide.classList.add('opacity-0', 'translate-x-6', 'pointer-events-none', 'z-0');
+            }
+        });
+
+        // Transition Background Image Slides
+        bgSlides.forEach((bg, idx) => {
+            if (idx === currentSlide) {
+                bg.classList.remove('opacity-0');
+                bg.classList.add('opacity-100');
+            } else {
+                bg.classList.remove('opacity-100');
+                bg.classList.add('opacity-0');
+            }
+        });
     }
+
+    function startAutoSlide() {
+        stopAutoSlide();
+        autoSlideTimer = setInterval(() => {
+            showSlide(currentSlide + 1);
+        }, 4500);
+    }
+
+    function stopAutoSlide() {
+        if (autoSlideTimer) {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = null;
+        }
+    }
+
+    if (wrapper) {
+        wrapper.addEventListener('mouseenter', stopAutoSlide);
+        wrapper.addEventListener('mouseleave', startAutoSlide);
+
+        // Mobile touch swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        wrapper.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        wrapper.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 40) {
+                if (diff > 0) {
+                    showSlide(currentSlide + 1);
+                } else {
+                    showSlide(currentSlide - 1);
+                }
+                startAutoSlide();
+            }
+        }, { passive: true });
+    }
+
+    // Start auto slide immediately
+    startAutoSlide();
 });
 </script>
 

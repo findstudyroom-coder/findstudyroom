@@ -33,7 +33,8 @@ public function website(Request $request){
     $tutors = \App\Models\Tutor::latest()->take(6)->get();
     $blogs = Blog::where('status', 'published')->latest('published_at')->take(3)->get();
     $topStates = \App\Models\State::withCount('libraries')->has('libraries')->orderByDesc('libraries_count')->take(10)->get();
-    return view('website', compact('library', 'tutors', 'blogs', 'topStates'));
+    $homeBanners = \App\Models\HomeBanner::where('status', 1)->orderBy('order_no', 'asc')->orderBy('id', 'asc')->get();
+    return view('website', compact('library', 'tutors', 'blogs', 'topStates', 'homeBanners'));
 }
 
 public function blogIndex()
