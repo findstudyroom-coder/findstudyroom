@@ -116,14 +116,15 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
     if (isset($homeBanners) && $homeBanners->count() > 0) {
         $bannerSlides = $homeBanners->map(function($b) {
             return [
-                'tag' => $b->tag ?: 'SPOTLIGHT',
+                'tag' => trim((string)$b->tag),
                 'tag_border' => $b->tag_border ?: 'border-teal-400/50 bg-teal-500/10 text-teal-300',
-                'title_pre' => $b->title_pre,
-                'highlight' => $b->highlight,
-                'title_post' => $b->title_post,
+                'title_pre' => (string)$b->title_pre,
+                'highlight' => trim((string)$b->highlight),
+                'title_post' => (string)$b->title_post,
                 'desc' => '',
-                'btn_text' => $b->btn_text ?: 'Explore Now',
+                'btn_text' => trim((string)$b->btn_text),
                 'btn_link' => $b->link_url,
+                'raw_btn_link' => trim((string)$b->btn_link),
                 'bg_img' => $b->image_url,
             ];
         })->toArray();
@@ -197,30 +198,47 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
       <!-- Slide Track -->
       <div class="relative w-full min-h-[170px] sm:min-h-[190px]">
         @foreach($bannerSlides as $idx => $slide)
+          @php
+              $hasTag = !empty(trim((string)($slide['tag'] ?? '')));
+              $hasTitlePre = trim((string)($slide['title_pre'] ?? '')) !== '';
+              $hasHighlight = trim((string)($slide['highlight'] ?? '')) !== '';
+              $hasTitlePost = trim((string)($slide['title_post'] ?? '')) !== '';
+              $hasHeadline = $hasTitlePre || $hasHighlight || $hasTitlePost;
+              $hasBtnText = !empty(trim((string)($slide['btn_text'] ?? '')));
+              $hasRawLink = !empty(trim((string)($slide['raw_btn_link'] ?? $slide['btn_link'] ?? '')));
+          @endphp
           <div class="hero-text-slide transition-all duration-500 ease-out {{ $idx === 0 ? 'opacity-100 translate-x-0 relative z-10' : 'opacity-0 translate-x-6 absolute inset-0 pointer-events-none z-0' }}" data-slide="{{ $idx }}">
             
-            <!-- Pill Tag -->
-            <div class="mb-3">
-              <span class="border {{ $slide['tag_border'] }} uppercase tracking-wider text-[11px] font-extrabold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-sm">
-                <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-ping"></span>
-                {{ $slide['tag'] }}
-              </span>
-            </div>
+            @if($hasTag)
+              <!-- Pill Tag -->
+              <div class="mb-3">
+                <span class="border {{ $slide['tag_border'] }} uppercase tracking-wider text-[11px] font-extrabold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-ping"></span>
+                  {{ $slide['tag'] }}
+                </span>
+              </div>
+            @endif
 
-            <!-- Title with Signature Yellow Highlight from Design -->
-            <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white mb-5 leading-tight tracking-tight">
-              {{ $slide['title_pre'] }}<span class="bg-[#fef08a] text-slate-900 px-2.5 py-0.5 rounded-lg inline-block my-0.5 font-black shadow-sm">{{ $slide['highlight'] }}</span>{{ $slide['title_post'] }}
-            </h1>
+            @if($hasHeadline)
+              <!-- Title with Optional Signature Yellow Highlight -->
+              <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white mb-5 leading-tight tracking-tight">
+                {{ $slide['title_pre'] }}@if($hasHighlight)<span class="bg-[#fef08a] text-slate-900 px-2.5 py-0.5 rounded-lg inline-block my-0.5 font-black shadow-sm">{{ $slide['highlight'] }}</span>@endif{{ $slide['title_post'] }}
+              </h1>
+            @endif
             
             {{-- Description text commented out for compact sleek height: {{ $slide['desc'] ?? '' }} --}}
 
-            <!-- Yellow CTA Button -->
-            <div>
-              <a href="{{ $slide['btn_link'] }}" class="bg-[#fde047] hover:bg-yellow-400 text-slate-950 font-bold px-6 py-2.5 rounded-full inline-flex items-center gap-2 shadow-lg shadow-yellow-400/20 hover:shadow-yellow-400/40 transition-all transform hover:-translate-y-0.5 text-sm sm:text-base">
-                <span>{{ $slide['btn_text'] }}</span>
-                <svg class="w-4 h-4 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-              </a>
-            </div>
+            @if($hasBtnText)
+              <!-- Yellow CTA Button -->
+              <div>
+                <a href="{{ $slide['btn_link'] }}" class="bg-[#fde047] hover:bg-yellow-400 text-slate-950 font-bold px-6 py-2.5 rounded-full inline-flex items-center gap-2 shadow-lg shadow-yellow-400/20 hover:shadow-yellow-400/40 transition-all transform hover:-translate-y-0.5 text-sm sm:text-base">
+                  <span>{{ $slide['btn_text'] }}</span>
+                  <svg class="w-4 h-4 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+              </div>
+            @elseif($hasRawLink && !$hasTag && !$hasHeadline)
+              <a href="{{ $slide['btn_link'] }}" class="block w-full min-h-[170px] sm:min-h-[190px]" aria-label="Banner Link"></a>
+            @endif
 
           </div>
         @endforeach
