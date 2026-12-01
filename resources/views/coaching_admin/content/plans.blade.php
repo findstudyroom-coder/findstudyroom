@@ -25,12 +25,15 @@
                             <span class="badge bg-teal-500 text-white small">Featured</span>
                         @endif
                     </div>
-                    <div class="h3 fw-bold text-teal-400 mb-2">₹{{ number_format($p->price) }} <small class="text-secondary fs-6 fw-normal">/ {{ $p->duration ?? 'Month' }}</small></div>
-                    <p class="text-secondary small mb-3">{{ $p->description }}</p>
+                    <div class="h3 fw-bold text-teal-400 mb-2">
+                        {{ $p->display_price }}
+                        <small class="text-secondary fs-6 fw-normal">{{ $p->billing_period ? (str_starts_with($p->billing_period, '/') ? $p->billing_period : '/ ' . $p->billing_period) : '/ Month' }}</small>
+                    </div>
+                    <p class="text-secondary small mb-3">{{ $p->subtitle ?? $p->description }}</p>
 
-                    @if(!empty($p->features) && is_array($p->features))
+                    @if(!empty($p->features_list))
                     <ul class="list-unstyled small d-flex flex-column gap-1.5 mb-3">
-                        @foreach($p->features as $feat)
+                        @foreach($p->features_list as $feat)
                         <li class="text-slate-300"><i class="fas fa-check text-teal-400 me-2"></i> {{ $feat }}</li>
                         @endforeach
                     </ul>

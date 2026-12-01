@@ -70,6 +70,22 @@ class CommandoPlan extends Model
     }
 
     /**
+     * Backward-compatible alias for description
+     */
+    public function getDescriptionAttribute(): ?string
+    {
+        return $this->subtitle;
+    }
+
+    /**
+     * Backward-compatible alias for duration
+     */
+    public function getDurationAttribute(): ?string
+    {
+        return $this->billing_period;
+    }
+
+    /**
      * Get features as a clean array
      */
     public function getFeaturesListAttribute(): array

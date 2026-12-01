@@ -663,7 +663,8 @@ Route::middleware(['auth', 'coaching.admin'])->prefix('coaching')->name('coachin
     // 🏫 Profile Management (Logo, Description, Fees, Facilities, Images)
     Route::get('/profile', [\App\Http\Controllers\CoachingAdmin\ProfileController::class, 'edit'])->name('profile');
     Route::put('/profile/update', [\App\Http\Controllers\CoachingAdmin\ProfileController::class, 'update'])->name('profile.update');
-    Route::post('/profile/remove-gallery', [\App\Http\Controllers\CoachingAdmin\ProfileController::class, 'removeGalleryImage'])->name('profile.remove-gallery');
+    Route::post('/profile/remove-gallery', [\App\Http\Controllers\CoachingAdmin\ProfileController::class, 'removeGalleryImage'])->name('profile.removeGallery');
+    Route::post('/profile/remove-gallery-kebab', [\App\Http\Controllers\CoachingAdmin\ProfileController::class, 'removeGalleryImage'])->name('profile.remove-gallery');
 
     // 🎯 Lead CRM (Enquiries, Status Updates, Offline Lead Addition, Export)
     Route::get('/leads', [\App\Http\Controllers\CoachingAdmin\LeadController::class, 'index'])->name('leads.index');

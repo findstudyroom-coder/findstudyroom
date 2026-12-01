@@ -337,7 +337,7 @@
                                 @endif
                             </td>
                             <td>
-                                <div class="fw-bold text-warning fs-5">{{ $plan->price }}</div>
+                                <div class="fw-bold text-warning fs-5">{{ $plan->display_price }}</div>
                                 <div class="text-xs text-muted">{{ $plan->billing_period ?: '/month' }}</div>
                             </td>
                             <td>

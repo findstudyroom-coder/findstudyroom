@@ -98,6 +98,10 @@ class CommandoPlanController extends Controller
 
         CommandoPlan::create($validated);
 
+        if (\Illuminate\Support\Facades\Auth::check() && !\Illuminate\Support\Facades\Auth::user()->isSuperAdmin()) {
+            return redirect()->route('coaching.plans.index')->with('success', 'Commando Membership Plan created successfully.');
+        }
+
         return redirect()->route('commando-plans.index')->with('success', 'Commando Membership Plan created successfully.');
     }
 
@@ -148,6 +152,10 @@ class CommandoPlanController extends Controller
 
         $plan->update($validated);
 
+        if (\Illuminate\Support\Facades\Auth::check() && !\Illuminate\Support\Facades\Auth::user()->isSuperAdmin()) {
+            return redirect()->route('coaching.plans.index')->with('success', 'Commando Membership Plan updated successfully.');
+        }
+
         return redirect()->route('commando-plans.index')->with('success', 'Commando Membership Plan updated successfully.');
     }
 
@@ -158,6 +166,10 @@ class CommandoPlanController extends Controller
     {
         $plan = CommandoPlan::findOrFail($id);
         $plan->delete();
+
+        if (\Illuminate\Support\Facades\Auth::check() && !\Illuminate\Support\Facades\Auth::user()->isSuperAdmin()) {
+            return redirect()->route('coaching.plans.index')->with('success', 'Plan deleted successfully.');
+        }
 
         return redirect()->route('commando-plans.index')->with('success', 'Plan deleted successfully.');
     }
