@@ -269,7 +269,7 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
       
       <div class="w-full max-w-md mx-auto lg:mx-0 lg:ml-auto animate-slide-up stagger-3 bg-white rounded-2xl p-5 sm:p-6 shadow-2xl">
         
-        <h2 class="text-lg lg:text-xl font-bold text-gray-900 mb-4">Search The Right Study Space</h2>
+        <h1 class="text-lg lg:text-xl font-bold text-gray-900 mb-4">Find The Right Study Space</h1>
 
         <!-- Tabs -->
         <div class="flex items-center gap-6 border-b border-gray-100 mb-4" id="searchTabs">
