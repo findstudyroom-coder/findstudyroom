@@ -64,8 +64,8 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label small text-warning fw-bold">Yellow Highlighted Phrase *</label>
-                    <input type="text" name="highlight" class="form-control bg-dark border-warning text-white fw-bold" placeholder="e.g. UPSC, NEET & JEE or AC Reading Rooms" value="{{ old('highlight', $banner->highlight) }}" required>
+                    <label class="form-label small text-warning fw-bold">Yellow Highlighted Phrase (Optional)</label>
+                    <input type="text" name="highlight" class="form-control bg-dark border-warning text-white fw-bold" placeholder="e.g. UPSC, NEET & JEE or leave blank for image-only banner" value="{{ old('highlight', $banner->highlight) }}">
                 </div>
 
                 <div class="col-md-3">
@@ -79,15 +79,15 @@
                 <div class="col-12"><strong class="text-warning small text-uppercase">3. Call to Action &amp; Linking URL</strong></div>
 
                 <div class="col-md-4">
-                    <label class="form-label small text-muted">Button Label *</label>
-                    <input type="text" name="btn_text" class="form-control bg-dark border-secondary text-white" placeholder="e.g. Explore Coaching" value="{{ old('btn_text', $banner->btn_text) }}" required>
+                    <label class="form-label small text-muted">Button Label (Optional)</label>
+                    <input type="text" name="btn_text" class="form-control bg-dark border-secondary text-white" placeholder="Leave blank to hide button" value="{{ old('btn_text', $banner->btn_text) }}">
                 </div>
 
                 <div class="col-md-8">
-                    <label class="form-label small text-info fw-bold"><i class="fas fa-link me-1"></i> Linking URL (Destination) *</label>
+                    <label class="form-label small text-info fw-bold"><i class="fas fa-link me-1"></i> Linking URL (Destination, Optional)</label>
                     <div class="input-group">
                         <span class="input-group-text bg-secondary bg-opacity-25 border-secondary text-info"><i class="fas fa-globe"></i></span>
-                        <input type="text" name="btn_link" class="form-control bg-dark border-secondary text-white font-monospace" placeholder="e.g. /the-movement or /all-libraries or https://..." value="{{ old('btn_link', $banner->btn_link) }}" required>
+                        <input type="text" name="btn_link" class="form-control bg-dark border-secondary text-white font-monospace" placeholder="e.g. /the-movement or /all-libraries or https://..." value="{{ old('btn_link', $banner->btn_link) }}">
                     </div>
                     <div class="small text-secondary mt-1" style="font-size: 11px;">
                         Quick presets: 

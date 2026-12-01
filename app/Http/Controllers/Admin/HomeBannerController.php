@@ -51,18 +51,34 @@ class HomeBannerController extends Controller
     }
 
     /**
+     * Ensure nullable text columns in home_banners on older deployments
+     */
+    protected function ensureNullableColumns(): void
+    {
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('home_banners')) {
+                \Illuminate\Support\Facades\DB::statement('ALTER TABLE `home_banners` MODIFY `highlight` VARCHAR(255) NULL, MODIFY `btn_text` VARCHAR(255) NULL, MODIFY `btn_link` VARCHAR(255) NULL');
+            }
+        } catch (\Throwable $e) {
+            // Ignore if DB driver doesn't support MODIFY or already nullable
+        }
+    }
+
+    /**
      * Store a newly created banner
      */
     public function store(Request $request)
     {
+        $this->ensureNullableColumns();
+
         $validated = $request->validate([
             'tag'           => 'nullable|string|max:100',
             'tag_border'    => 'nullable|string|max:255',
             'title_pre'     => 'nullable|string|max:100',
-            'highlight'     => 'required|string|max:150',
+            'highlight'     => 'nullable|string|max:150',
             'title_post'    => 'nullable|string|max:100',
-            'btn_text'      => 'required|string|max:100',
-            'btn_link'      => 'required|string|max:255',
+            'btn_text'      => 'nullable|string|max:100',
+            'btn_link'      => 'nullable|string|max:255',
             'bg_img'        => 'nullable|string',
             'bg_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'order_no'      => 'nullable|integer',
@@ -104,16 +120,18 @@ class HomeBannerController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $this->ensureNullableColumns();
+
         $banner = HomeBanner::findOrFail($id);
 
         $validated = $request->validate([
             'tag'           => 'nullable|string|max:100',
             'tag_border'    => 'nullable|string|max:255',
             'title_pre'     => 'nullable|string|max:100',
-            'highlight'     => 'required|string|max:150',
+            'highlight'     => 'nullable|string|max:150',
             'title_post'    => 'nullable|string|max:100',
-            'btn_text'      => 'required|string|max:100',
-            'btn_link'      => 'required|string|max:255',
+            'btn_text'      => 'nullable|string|max:100',
+            'btn_link'      => 'nullable|string|max:255',
             'bg_img'        => 'nullable|string',
             'bg_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'order_no'      => 'nullable|integer',

@@ -220,14 +220,22 @@
                                     {{ $banner->tag }}
                                 </span>
                             @endif
-                            <div class="fw-bold text-white fs-6">
-                                {{ $banner->title_pre }}<span class="text-warning px-1 rounded" style="background: rgba(245, 158, 11, 0.2);">{{ $banner->highlight }}</span>{{ $banner->title_post }}
-                            </div>
+                            @if($banner->title_pre || $banner->highlight || $banner->title_post)
+                                <div class="fw-bold text-white fs-6">
+                                    {{ $banner->title_pre }}@if($banner->highlight)<span class="text-warning px-1 rounded" style="background: rgba(245, 158, 11, 0.2);">{{ $banner->highlight }}</span>@endif{{ $banner->title_post }}
+                                </div>
+                            @elseif(!$banner->tag)
+                                <span class="text-muted small fst-italic">Image-only banner (no text)</span>
+                            @endif
                         </td>
                         <td>
-                            <span class="badge bg-secondary text-white py-1 px-2.5 rounded-pill" style="font-size: 11px;">
-                                {{ $banner->btn_text }}
-                            </span>
+                            @if($banner->btn_text)
+                                <span class="badge bg-secondary text-white py-1 px-2.5 rounded-pill" style="font-size: 11px;">
+                                    {{ $banner->btn_text }}
+                                </span>
+                            @else
+                                <span class="text-muted small">—</span>
+                            @endif
                         </td>
                         <td>
                             <a href="{{ $banner->link_url }}" target="_blank" class="small font-monospace text-info text-decoration-none d-inline-flex align-items-center gap-1.5" title="Open linking URL in new tab">
