@@ -3,14 +3,15 @@
 @php
     $coaching = $coaching ?? \App\Models\Coaching::first() ?? new \App\Models\Coaching();
     $cName = $coaching?->coaching_name ?: 'The Movement';
-    $cType = $coaching?->coaching_type ?: 'Hybrid Dojo & Mindfulness Sanctuary';
-    $cCity = $coaching?->city ?: 'Alwar';
-    $cPhone = preg_replace('/[^0-9]/', '', $coaching?->whatsapp_number ?: ($coaching?->mobile_number ?: '919876543210'));
-    $cAddress = $coaching?->full_address ?: ($coaching?->area_locality ? $coaching->area_locality . ', ' . $cCity : 'Nehru Park Enclave, Alwar, RJ');
+    $cType = $coaching?->coaching_type;
+    $cCity = $coaching?->city;
+    $rawPhone = $coaching?->whatsapp_number ?: $coaching?->mobile_number;
+    $cPhone = $rawPhone ? preg_replace('/[^0-9]/', '', $rawPhone) : null;
+    $cAddress = $coaching?->full_address ?: ($coaching?->area_locality ? trim($coaching->area_locality . ($cCity ? ', ' . $cCity : ''), ', ') : $cCity);
 @endphp
 
-@section('title', $cName . ' — ' . $cType . ' | ' . $cCity)
-@section('meta_description', $coaching?->short_description ?: ($coaching?->description ?: ('Operating as ' . $cCity . '\'s flagship movement sanctuary, ' . $cName . ' bridges traditional martial arts with restorative yogic physiology.')))
+@section('title', trim($cName . ($cType ? ' — ' . $cType : '') . ($cCity ? ' | ' . $cCity : '')))
+@section('meta_description', $coaching?->short_description ?: ($coaching?->description ?: $cName))
 
 @push('head')
 <style>
@@ -30,6 +31,19 @@
     .schedule-row:hover td {
         background-color: rgba(239, 246, 255, 0.5);
     }
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    .cursor-grab {
+        cursor: grab;
+    }
+    .cursor-grabbing {
+        cursor: grabbing;
+    }
 </style>
 @endpush
 
@@ -42,9 +56,9 @@
         <!-- Background Image Layer (Opacity 0.8) - Only behind this top grid -->
         <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
             <img 
-                src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=2400&q=85" 
-                alt="The Movement Sanctuary Dojo" 
-                title="The Movement Sanctuary Dojo - Commando Martial Arts &amp; Fitness"
+                src="{{ $coaching?->cover_image_url ?? 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=2400&q=85' }}" 
+                alt="{{ $cName }}" 
+                title="{{ $cName }}"
                 class="w-full h-full object-cover object-center"
                 style="opacity: 0.8;"
             >
@@ -61,9 +75,11 @@
                     <div class="flex items-center gap-2 text-slate-500">
                         <a href="{{ url('/') }}" class="hover:text-blue-600 transition font-medium">Home</a>
                         <span class="text-slate-300">/</span>
-                        <span class="text-slate-500">Fitness &amp; Martial Arts</span>
-                        <span class="text-slate-300">/</span>
-                        <a href="{{ route('libraries.district', 'alwar') }}" class="hover:text-blue-600 transition font-medium">{{ $cCity }}</a>
+                        <a href="{{ route('sports-hobby') }}" class="hover:text-blue-600 transition font-medium">Fitness &amp; Martial Arts</a>
+                        @if($cCity)
+                            <span class="text-slate-300">/</span>
+                            <a href="{{ route('libraries.district', \Illuminate\Support\Str::slug($cCity)) }}" class="hover:text-blue-600 transition font-medium">{{ $cCity }}</a>
+                        @endif
                         <span class="text-slate-300">/</span>
                         <span class="text-slate-900 font-bold">{{ $cName }}</span>
                     </div>
@@ -91,9 +107,11 @@
                         </svg>
                         VERIFIED FACILITY
                     </span>
-                    <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-white/95 border border-slate-200 text-slate-700 uppercase tracking-wider text-[11px] font-bold shadow-sm">
-                        {{ strtoupper($cType) }}
-                    </span>
+                    @if($cType)
+                        <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-white/95 border border-slate-200 text-slate-700 uppercase tracking-wider text-[11px] font-bold shadow-sm">
+                            {{ strtoupper($cType) }}
+                        </span>
+                    @endif
                     <div class="flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/95 border border-amber-200 text-amber-800 text-[11px] font-semibold shadow-sm">
                         <span class="text-amber-500 font-bold">★★★★★</span>
                         <span class="font-bold text-slate-900">4.9</span>
@@ -107,25 +125,23 @@
                         <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
                             {{ $cName }}
                         </h1>
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-slate-600 mt-2.5">
-                            <span class="flex items-center gap-1.5 text-slate-800 font-semibold">
-                                <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                </svg>
-                                {{ $cAddress }}
-                            </span>
-                            <span class="text-slate-300 hidden sm:inline">•</span>
-                            <span class="font-medium">Olympic Tatami Dojo</span>
-                            <span class="text-slate-300 hidden sm:inline">•</span>
-                            <span class="font-medium">Vinyasa &amp; Mobility Suite</span>
-                        </div>
-                        <div class="mt-2.5">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-bold text-xs border border-blue-200 shadow-sm">
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                                8,000 Sq.Ft Certified Space
-                            </span>
-                        </div>
+                        @if($cAddress || $coaching?->mode)
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-slate-600 mt-2.5">
+                                @if($cAddress)
+                                    <span class="flex items-center gap-1.5 text-slate-800 font-semibold">
+                                        <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        </svg>
+                                        {{ $cAddress }}
+                                    </span>
+                                @endif
+                                @if($coaching?->mode)
+                                    @if($cAddress)<span class="text-slate-300 hidden sm:inline">•</span>@endif
+                                    <span class="font-medium">{{ $coaching->mode }}</span>
+                                @endif
+                            </div>
+                        @endif
                     </div>
 
                     <!-- Right Action Buttons -->
@@ -144,12 +160,14 @@
                             Save
                         </button>
 
-                        <a href="https://wa.me/{{ $cPhone }}?text={{ urlencode('Hello Sensei, I am inquiring about ' . $cName . '.') }}" target="_blank" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-md hover:shadow-lg">
-                            <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.861.174.086.275.072.376-.044.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086.159.058 1.011.477 1.184.564.173.086.289.13.332.202.043.072.043.419-.101.824z"/>
-                            </svg>
-                            Chat with Sensei
-                        </a>
+                        @if($cPhone)
+                            <a href="https://wa.me/{{ $cPhone }}?text={{ urlencode('Hello Sensei, I am inquiring about ' . $cName . '.') }}" target="_blank" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-md hover:shadow-lg">
+                                <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.861.174.086.275.072.376-.044.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086.159.058 1.011.477 1.184.564.173.086.289.13.332.202.043.072.043.419-.101.824z"/>
+                                </svg>
+                                Chat with Sensei
+                            </a>
+                        @endif
                     </div>
                 </div>
             </section>
@@ -169,20 +187,19 @@
                             Master Your Body, Calm Your Mind
                         </h2>
 
-                        <div class="space-y-4 text-slate-600 text-sm leading-relaxed">
-                            @if(isset($coaching) && $coaching->description)
-                                <p class="border-l-2 border-blue-500 pl-4 text-slate-700 font-medium">
-                                    {!! nl2br(e($coaching->description)) !!}
-                                </p>
-                            @else
-                                <p class="border-l-2 border-blue-500 pl-4 text-slate-700 font-medium">
-                                    Operating as {{ $cCity }}'s flagship movement sanctuary, <strong>{{ $cName }}</strong> bridges the raw discipline of traditional martial arts with the deep structural restoration of yogic physiology. We believe true physical mastery is not merely offensive agility or passive flexibility, but the synchronized balance of focused explosive power and neurological calm.
-                                </p>
-                                <p class="text-slate-500">
-                                    Housed inside an acoustically isolated 8,000 sq.ft custom-engineered facility, practitioners train on high-density Olympic-standard tatami shock mats calibrated to protect joints during rigorous throwing drills. The adjacent mindfulness sanctuary features filtered airflow, ambient temperature regulation, and natural cedar accents tailored for focused breathwork and meditative clarity.
-                                </p>
-                            @endif
-                        </div>
+                        @if(isset($coaching) && ($coaching->description || $coaching->short_description))
+                            <div class="space-y-4 text-slate-600 text-sm leading-relaxed">
+                                @if($coaching->description)
+                                    <p class="border-l-2 border-blue-500 pl-4 text-slate-700 font-medium">
+                                        {!! nl2br(e($coaching->description)) !!}
+                                    </p>
+                                @elseif($coaching->short_description)
+                                    <p class="border-l-2 border-blue-500 pl-4 text-slate-700 font-medium">
+                                        {!! nl2br(e($coaching->short_description)) !!}
+                                    </p>
+                                @endif
+                            </div>
+                        @endif
 
                         <!-- 4 Metric Cards -->
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-6 border-t border-slate-100">
@@ -250,9 +267,14 @@
                         </div>
 
                         @php
-                            if (!isset($commandoClasses) || $commandoClasses->isEmpty()) {
-                                $commandoClasses = \App\Models\CommandoClass::where('status', 1)->orderBy('order_no', 'asc')->get();
+                            if (!isset($commandoClasses)) {
+                                $commandoClasses = \App\Models\CommandoClass::where('status', 1)
+                                    ->when($coaching?->id, fn($q) => $q->where('coaching_id', $coaching->id))
+                                    ->orderBy('order_no', 'asc')->get();
                             }
+                            $disciplineOptions = $commandoClasses->isNotEmpty()
+                                ? $commandoClasses->pluck('title')->filter()->values()
+                                : collect(is_array($coaching?->courses_offered) ? $coaching->courses_offered : [])->filter()->values();
                         @endphp
 
                         <!-- Trial Booking Form (Submits to Commando Classes) -->
@@ -275,21 +297,17 @@
                                 </div>
                             </div>
 
-                            <div>
-                                <label class="block text-slate-700 font-semibold mb-1.5">Primary Discipline</label>
-                                <select name="discipline" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50 transition font-medium shadow-sm">
-                                    @if(isset($commandoClasses) && $commandoClasses->count() > 0)
-                                        @foreach($commandoClasses as $cc)
-                                            <option value="{{ $cc->title }}">{{ $cc->title }}</option>
+                            @if($disciplineOptions->isNotEmpty())
+                                <div>
+                                    <label class="block text-slate-700 font-semibold mb-1.5">Primary Discipline</label>
+                                    <select name="discipline" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50 transition font-medium shadow-sm">
+                                        @foreach($disciplineOptions as $opt)
+                                            <option value="{{ $opt }}">{{ $opt }}</option>
                                         @endforeach
-                                    @else
-                                        <option value="Shotokan Karate">Shotokan Karate</option>
-                                        <option value="Kodokan Judo">Kodokan Judo</option>
-                                        <option value="Vinyasa & Mobility">Vinyasa & Mobility</option>
-                                    @endif
-                                    <option value="Combined Hybrid Pass">Combined Hybrid Pass</option>
-                                </select>
-                            </div>
+                                        <option value="Combined Hybrid Pass">Combined Hybrid Pass</option>
+                                    </select>
+                                </div>
+                            @endif
 
                             <div>
                                 <label class="block text-slate-700 font-semibold mb-1.5">Preferred Slot Window</label>
@@ -348,127 +366,83 @@
 <!-- REST OF THE PAGE: CLEAN LIGHT THEME (NO BACKGROUND IMAGE) -->
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
 
-    <!-- 3. CORE DISCIPLINES & LOCATION INFO (Dynamic Commando Classes) -->
+    <!-- 3. CORE DISCIPLINES & LOCATION INFO (Dynamic Commando Classes Automatic Slider) -->
     @php
-        if (!isset($commandoClasses) || $commandoClasses->isEmpty()) {
-            $commandoClasses = \App\Models\CommandoClass::where('status', 1)->orderBy('order_no', 'asc')->get();
+        if (!isset($commandoClasses)) {
+            $commandoClasses = \App\Models\CommandoClass::where('status', 1)
+                ->when($coaching?->id, fn($q) => $q->where('coaching_id', $coaching->id))
+                ->orderBy('order_no', 'asc')->get();
         }
         $studioLocation = $commandoClasses->firstWhere('location_address', '!=', null) ?? $commandoClasses->first();
-    @endphp
-    <section id="disciplines" class="space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            <!-- 8 Cols: Core Disciplines Cards -->
-            <div class="lg:col-span-8 space-y-6">
-                <div>
-                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-blue-600 mb-1">CURRICULUM MODULES</div>
-                    <h2 class="font-display text-2xl font-bold text-slate-900">Core Disciplines</h2>
-                    <p class="text-xs text-slate-500 mt-1">Structured progressions from fundamentals to advanced application</p>
-                </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-                    @forelse($commandoClasses as $cc)
-                        @php
-                            $theme = $cc->theme_config;
-                        @endphp
-                        <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between group">
-                            <div>
-                                <div class="w-12 h-12 rounded-2xl {{ $theme['icon_bg'] }} border flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-sm">
-                                    {!! $cc->rendered_icon !!}
-                                </div>
-                                <h3 class="font-display text-lg font-bold text-slate-900 {{ $theme['hover_title'] }} transition">{{ $cc->title }}</h3>
-                                @if($cc->tag)
-                                    <div class="text-[10px] font-extrabold {{ $theme['tag_text'] }} uppercase tracking-wider mt-0.5 mb-2.5">{{ $cc->tag }}</div>
-                                @endif
+        // Duplicate classes if needed for seamless infinite automatic sliding across any screen width
+        $sliderClasses = $commandoClasses;
+        if ($commandoClasses->count() > 0 && $commandoClasses->count() < 6) {
+            $sliderClasses = $commandoClasses->concat($commandoClasses);
+            if ($sliderClasses->count() < 6) {
+                $sliderClasses = $sliderClasses->concat($commandoClasses);
+            }
+        }
+    @endphp
+    @if($commandoClasses->isNotEmpty())
+    <section id="disciplines" class="space-y-6">
+        <!-- Header with Title (No Arrows) -->
+        <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-blue-600 mb-1">CURRICULUM MODULES</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Core Disciplines</h2>
+            <p class="text-xs text-slate-500 mt-1">Structured progressions from fundamentals to advanced application</p>
+        </div>
+
+        <!-- Core Disciplines Automatic Horizontal Slider Track -->
+        <div id="disciplinesSliderWrapper" class="overflow-hidden py-3 px-1 -mx-1 select-none">
+            <div id="disciplinesTrack" data-original-count="{{ $commandoClasses->count() }}" class="flex gap-5 cursor-grab will-change-transform">
+                @foreach($sliderClasses as $cc)
+                    @php
+                        $theme = $cc->theme_config;
+                    @endphp
+                    <div class="discipline-card flex-shrink-0 w-[290px] sm:w-[330px] md:w-[360px] lg:w-[380px] glass-panel rounded-3xl p-6 flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl {{ $theme['icon_bg'] }} border flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-sm">
+                                {!! $cc->rendered_icon !!}
+                            </div>
+                            <h3 class="font-display text-lg font-bold text-slate-900 {{ $theme['hover_title'] }} transition">{{ $cc->title }}</h3>
+                            @if($cc->tag)
+                                <div class="text-[10px] font-extrabold {{ $theme['tag_text'] }} uppercase tracking-wider mt-0.5 mb-2.5">{{ $cc->tag }}</div>
+                            @endif
+                            @if($cc->description)
                                 <p class="text-xs text-slate-600 leading-relaxed">
                                     {{ $cc->description }}
                                 </p>
-                            </div>
+                            @endif
+                        </div>
+                        @if($cc->duration || $cc->level)
                             <div class="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-                                <span class="font-bold text-slate-800">⏱ {{ $cc->duration ?: '60 MIN' }}</span>
-                                <span class="px-2.5 py-0.5 rounded-full {{ $theme['badge'] }} font-bold border">{{ $cc->level ?: 'ALL BELT TIERS' }}</span>
+                                @if($cc->duration)
+                                    <span class="font-bold text-slate-800">⏱ {{ $cc->duration }}</span>
+                                @else
+                                    <span></span>
+                                @endif
+                                @if($cc->level)
+                                    <span class="px-2.5 py-0.5 rounded-full {{ $theme['badge'] }} font-bold border">{{ $cc->level }}</span>
+                                @endif
                             </div>
-                        </div>
-                    @empty
-                        <div class="col-span-3 text-center py-10 bg-slate-50 rounded-2xl border border-slate-200 text-slate-500 text-xs">
-                            🥋 Commando classes are currently being scheduled. Check back shortly.
-                        </div>
-                    @endforelse
-                </div>
-            </div>
-
-            <!-- 4 Cols: Location & Operational Info Box -->
-            <div class="lg:col-span-4">
-                <div class="glass-panel rounded-3xl p-6 sm:p-7 space-y-5">
-                    
-                    <!-- Address -->
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2 text-xs font-bold text-slate-900">
-                            <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
-                            <span>Location Address</span>
-                        </div>
-                        <p class="text-xs text-slate-600 pl-6 leading-relaxed">
-                            {{ $studioLocation->location_address ?? 'Plot 14-B, Sector 3, Near Nehru Park Promenade, Alwar, Rajasthan 301001' }}
-                        </p>
+                        @endif
                     </div>
-
-                    <!-- Timings -->
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2 text-xs font-bold text-slate-900">
-                            <svg class="w-4 h-4 text-teal-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span>Operational Window</span>
-                        </div>
-                        <p class="text-xs text-slate-600 pl-6">
-                            {{ $studioLocation->timings ?? 'Mon - Sun: 06:00 AM - 09:30 PM (IST)' }}
-                        </p>
-                    </div>
-
-                    <!-- Direct Desk -->
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2 text-xs font-bold text-slate-900">
-                            <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-                            <span>Dojo Direct Desk</span>
-                        </div>
-                        @php
-                            $deskPhone = $studioLocation->phone ?? '+91 (0144) 283-9901';
-                            $deskPhoneClean = preg_replace('/[^0-9+]/', '', $deskPhone);
-                        @endphp
-                        <p class="text-xs text-blue-700 font-mono pl-6 font-bold">
-                            <a href="tel:{{ $deskPhoneClean }}" class="hover:underline">{{ $deskPhone }}</a>
-                        </p>
-                    </div>
-
-                    <!-- Clean Stylized Map Card -->
-                    <div class="relative rounded-2xl overflow-hidden border border-slate-200 h-44 bg-slate-100 group shadow-inner">
-                        <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:16px_16px]"></div>
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <div class="relative">
-                                <div class="w-12 h-12 rounded-full bg-blue-500/20 animate-ping absolute -inset-0"></div>
-                                <div class="w-12 h-12 rounded-full bg-blue-600 border-2 border-white flex items-center justify-center shadow-lg shadow-blue-500/40">
-                                    <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="absolute bottom-3 inset-x-3">
-                            <a href="{{ $studioLocation->map_url ?? 'https://maps.google.com/?q=Nehru+Park+Alwar+Rajasthan' }}" target="_blank" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-900 hover:text-white text-slate-800 text-xs font-bold text-center border border-slate-200 transition shadow-sm flex items-center justify-center gap-1.5">
-                                <svg class="w-4 h-4 text-blue-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                                OPEN IN GOOGLE MAPS
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
+    @endif
 
     <!-- 4. MEET THE MASTER INSTRUCTORS (Dynamic) -->
     @php
-        if (!isset($instructors) || $instructors->isEmpty()) {
-            $instructors = \App\Models\CommandoInstructor::where('status', 1)->orderBy('order_no', 'asc')->get();
+        if (!isset($instructors)) {
+            $instructors = \App\Models\CommandoInstructor::where('status', 1)
+                ->when($coaching?->id, fn($q) => $q->where('coaching_id', $coaching->id))
+                ->orderBy('order_no', 'asc')->get();
         }
     @endphp
+    @if($instructors->isNotEmpty())
     <section id="instructors" class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
@@ -476,19 +450,19 @@
                 <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Meet the Master Instructors</h2>
             </div>
             <p class="text-xs text-slate-500 max-w-md">
-                Kodokan &amp; WKF certified black belts and veteran yogic practitioners offering personalized guidance.
+                Certified master instructors offering personalized guidance.
             </p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @forelse($instructors as $inst)
+            @foreach($instructors as $inst)
                 @php
                     $theme = $inst->theme_config;
                 @endphp
                 <div class="glass-panel rounded-3xl overflow-hidden flex flex-col justify-between group">
                     <div>
                         <div class="h-44 bg-gradient-to-tr {{ $theme['gradient'] }} border-b border-slate-100 relative p-4 flex items-center justify-center overflow-hidden">
-                            <img src="{{ $inst->image_url }}" alt="{{ $inst->name }} - Instructor" title="{{ $inst->name }} - Commando Instructor" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=400&q=80';">
+                            <img src="{{ $inst->image_url }}" alt="{{ $inst->name }} - Instructor" title="{{ $inst->name }}" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=400&q=80';">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent"></div>
                             @if($inst->rank_badge)
                                 <span class="absolute top-3 right-3 px-3 py-1 rounded-full {{ $theme['rank_badge'] }} font-mono text-[10px] font-extrabold uppercase shadow-md">
@@ -504,9 +478,11 @@
                                     <div class="text-[10px] font-extrabold {{ $theme['role_text'] }} uppercase tracking-wider mt-0.5">{{ $inst->role_title }}</div>
                                 @endif
                             </div>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                {{ $inst->bio }}
-                            </p>
+                            @if($inst->bio)
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    {{ $inst->bio }}
+                                </p>
+                            @endif
                             @if(!empty($inst->specialties_list) || $inst->experience)
                                 <div class="flex flex-wrap gap-1.5 pt-2">
                                     @foreach($inst->specialties_list as $specialty)
@@ -526,20 +502,24 @@
                         </button>
                     </div>
                 </div>
-            @empty
-                <div class="col-span-3 text-center py-10 bg-slate-50 rounded-2xl border border-slate-200 text-slate-500 text-xs">
-                    🥋 Master instructors profile directory will be published shortly.
-                </div>
-            @endforelse
+            @endforeach
         </div>
     </section>
+    @endif
 
             <!-- 5. VERIFIED CLASS SCHEDULE / TIMETABLE (Dynamic) -->
             @php
-                if (!isset($schedules) || $schedules->isEmpty()) {
-                    $schedules = \App\Models\CommandoSchedule::where('status', 1)->orderBy('order_no', 'asc')->get();
+                if (!isset($schedules)) {
+                    $schedules = \App\Models\CommandoSchedule::where('status', 1)
+                        ->when($coaching?->id, fn($q) => $q->where('coaching_id', $coaching->id))
+                        ->orderBy('order_no', 'asc')->get();
                 }
+                $hasDawn   = $schedules->contains(fn($s) => !empty($s->dawn_title));
+                $hasCadet  = $schedules->contains(fn($s) => !empty($s->cadet_title));
+                $hasCombat = $schedules->contains(fn($s) => !empty($s->combat_title));
+                $windowCount = ($hasDawn ? 1 : 0) + ($hasCadet ? 1 : 0) + ($hasCombat ? 1 : 0);
             @endphp
+            @if($schedules->isNotEmpty() && $windowCount > 0)
             <section id="schedule" class="space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
@@ -547,12 +527,18 @@
                         <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Verified Class Schedule</h2>
                     </div>
 
-                    <!-- Window Filters -->
-                    <div class="flex items-center gap-1.5 bg-white/90 backdrop-blur-md p-1 rounded-2xl border border-slate-200 text-xs shadow-sm">
-                        <button onclick="filterSchedule('all', this)" class="schedule-tab px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-bold transition shadow-sm">All Windows</button>
-                        <button onclick="filterSchedule('dawn', this)" class="schedule-tab px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 font-medium transition">Dawn Flow</button>
-                        <button onclick="filterSchedule('combat', this)" class="schedule-tab px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 font-medium transition">Dusk Combat</button>
-                    </div>
+                    @if($windowCount > 1)
+                        <!-- Window Filters -->
+                        <div class="flex items-center gap-1.5 bg-white/90 backdrop-blur-md p-1 rounded-2xl border border-slate-200 text-xs shadow-sm">
+                            <button onclick="filterSchedule('all', this)" class="schedule-tab px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-bold transition shadow-sm">All Windows</button>
+                            @if($hasDawn)
+                                <button onclick="filterSchedule('dawn', this)" class="schedule-tab px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 font-medium transition">Dawn Flow</button>
+                            @endif
+                            @if($hasCadet || $hasCombat)
+                                <button onclick="filterSchedule('combat', this)" class="schedule-tab px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 font-medium transition">Dusk Combat</button>
+                            @endif
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Schedule Matrix Table -->
@@ -562,74 +548,90 @@
                             <thead>
                                 <tr class="border-b border-slate-200 bg-slate-50/80 text-slate-700 uppercase tracking-wider text-[11px] font-bold">
                                     <th class="py-4 px-6 font-mono text-slate-500 w-32">DAY</th>
-                                    <th class="py-4 px-6 col-dawn">DAWN ROUTINE (06:30 - 08:30)</th>
-                                    <th class="py-4 px-6 col-cadet">AFTERNOON CADETS (16:30 - 18:00)</th>
-                                    <th class="py-4 px-6 col-combat">COMBAT PRIME (19:00 - 21:00)</th>
+                                    @if($hasDawn)
+                                        <th class="py-4 px-6 col-dawn">DAWN ROUTINE (06:30 - 08:30)</th>
+                                    @endif
+                                    @if($hasCadet)
+                                        <th class="py-4 px-6 col-cadet">AFTERNOON CADETS (16:30 - 18:00)</th>
+                                    @endif
+                                    @if($hasCombat)
+                                        <th class="py-4 px-6 col-combat">COMBAT PRIME (19:00 - 21:00)</th>
+                                    @endif
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
-                                @forelse($schedules as $sched)
+                                @foreach($schedules as $sched)
                                     <tr class="schedule-row transition">
                                         <td class="py-4 px-6 font-bold text-slate-900 font-mono bg-slate-50/40">{{ $sched->day }}</td>
-                                        <td class="py-4 px-6 col-dawn">
-                                            @if($sched->dawn_title)
-                                                <div class="flex justify-between items-start">
-                                                    <div>
-                                                        <div class="font-bold text-slate-900">{{ $sched->dawn_title }}</div>
-                                                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $sched->dawn_subtitle }}</div>
+                                        @if($hasDawn)
+                                            <td class="py-4 px-6 col-dawn">
+                                                @if($sched->dawn_title)
+                                                    <div class="flex justify-between items-start gap-2">
+                                                        <div>
+                                                            <div class="font-bold text-slate-900">{{ $sched->dawn_title }}</div>
+                                                            @if($sched->dawn_subtitle)
+                                                                <div class="text-[11px] text-slate-500 mt-0.5">{{ $sched->dawn_subtitle }}</div>
+                                                            @endif
+                                                        </div>
+                                                        @if($sched->dawn_time)
+                                                            <span class="font-mono text-blue-700 font-bold text-[11px] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">{{ $sched->dawn_time }}</span>
+                                                        @endif
                                                     </div>
-                                                    <span class="font-mono text-blue-700 font-bold text-[11px] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">{{ $sched->dawn_time }}</span>
-                                                </div>
-                                            @else
-                                                <span class="text-slate-400">—</span>
-                                            @endif
-                                        </td>
-                                        <td class="py-4 px-6 col-cadet">
-                                            @if($sched->cadet_title)
-                                                <div class="flex justify-between items-start">
-                                                    <div>
-                                                        <div class="font-bold text-slate-900">{{ $sched->cadet_title }}</div>
-                                                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $sched->cadet_subtitle }}</div>
+                                                @endif
+                                            </td>
+                                        @endif
+                                        @if($hasCadet)
+                                            <td class="py-4 px-6 col-cadet">
+                                                @if($sched->cadet_title)
+                                                    <div class="flex justify-between items-start gap-2">
+                                                        <div>
+                                                            <div class="font-bold text-slate-900">{{ $sched->cadet_title }}</div>
+                                                            @if($sched->cadet_subtitle)
+                                                                <div class="text-[11px] text-slate-500 mt-0.5">{{ $sched->cadet_subtitle }}</div>
+                                                            @endif
+                                                        </div>
+                                                        @if($sched->cadet_time)
+                                                            <span class="font-mono text-teal-700 font-bold text-[11px] bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">{{ $sched->cadet_time }}</span>
+                                                        @endif
                                                     </div>
-                                                    <span class="font-mono text-teal-700 font-bold text-[11px] bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">{{ $sched->cadet_time }}</span>
-                                                </div>
-                                            @else
-                                                <span class="text-slate-400">—</span>
-                                            @endif
-                                        </td>
-                                        <td class="py-4 px-6 col-combat">
-                                            @if($sched->combat_title)
-                                                <div class="flex justify-between items-start">
-                                                    <div>
-                                                        <div class="font-bold text-slate-900">{{ $sched->combat_title }}</div>
-                                                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $sched->combat_subtitle }}</div>
+                                                @endif
+                                            </td>
+                                        @endif
+                                        @if($hasCombat)
+                                            <td class="py-4 px-6 col-combat">
+                                                @if($sched->combat_title)
+                                                    <div class="flex justify-between items-start gap-2">
+                                                        <div>
+                                                            <div class="font-bold text-slate-900">{{ $sched->combat_title }}</div>
+                                                            @if($sched->combat_subtitle)
+                                                                <div class="text-[11px] text-slate-500 mt-0.5">{{ $sched->combat_subtitle }}</div>
+                                                            @endif
+                                                        </div>
+                                                        @if($sched->combat_time)
+                                                            <span class="font-mono text-rose-700 font-bold text-[11px] bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">{{ $sched->combat_time }}</span>
+                                                        @endif
                                                     </div>
-                                                    <span class="font-mono text-rose-700 font-bold text-[11px] bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">{{ $sched->combat_time }}</span>
-                                                </div>
-                                            @else
-                                                <span class="text-slate-400">—</span>
-                                            @endif
-                                        </td>
+                                                @endif
+                                            </td>
+                                        @endif
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="4" class="py-8 text-center text-slate-500">
-                                            Class schedule is being updated for the upcoming week.
-                                        </td>
-                                    </tr>
-                                @endforelse
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
                 </div>
             </section>
+            @endif
 
             <!-- 6. MEMBERSHIP TIERS (Dynamic) -->
             @php
                 if (!isset($plans)) {
-                    $plans = \App\Models\CommandoPlan::where('status', 1)->orderBy('order_no', 'asc')->get();
+                    $plans = \App\Models\CommandoPlan::where('status', 1)
+                        ->when($coaching?->id, fn($q) => $q->where('coaching_id', $coaching->id))
+                        ->orderBy('order_no', 'asc')->get();
                 }
             @endphp
+            @if($plans->isNotEmpty())
             <section id="pricing" class="space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
@@ -643,7 +645,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-                    @forelse($plans as $plan)
+                    @foreach($plans as $plan)
                         @php
                             $theme = $plan->theme_config;
                         @endphp
@@ -662,22 +664,30 @@
                                             <div class="text-[10px] font-extrabold {{ $theme['tag_color'] }} uppercase tracking-widest">{{ $plan->tag }}</div>
                                         @endif
                                         <h3 class="font-display text-2xl font-bold text-slate-900 mt-1">{{ $plan->title }}</h3>
-                                        <p class="text-xs text-slate-600 mt-1">{{ $plan->subtitle }}</p>
+                                        @if($plan->subtitle)
+                                            <p class="text-xs text-slate-600 mt-1">{{ $plan->subtitle }}</p>
+                                        @endif
                                     </div>
 
-                                    <div class="flex items-baseline gap-1">
-                                        <span class="text-3xl font-black text-slate-900 font-display">{{ $plan->display_price }}</span>
-                                        <span class="text-xs text-slate-500 font-medium">{{ $plan->billing_period ?: '/month' }}</span>
-                                    </div>
+                                    @if($plan->price)
+                                        <div class="flex items-baseline gap-1">
+                                            <span class="text-3xl font-black text-slate-900 font-display">{{ $plan->display_price }}</span>
+                                            @if($plan->billing_period)
+                                                <span class="text-xs text-slate-500 font-medium">{{ $plan->billing_period }}</span>
+                                            @endif
+                                        </div>
+                                    @endif
 
-                                    <ul class="space-y-3 text-xs text-slate-800">
-                                        @foreach($plan->features_list as $feat)
-                                            <li class="flex items-start gap-2.5">
-                                                <span class="w-4 h-4 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-[11px] flex-shrink-0">✓</span>
-                                                <span>{{ $feat }}</span>
-                                            </li>
-                                        @endforeach
-                                    </ul>
+                                    @if(!empty($plan->features_list))
+                                        <ul class="space-y-3 text-xs text-slate-800">
+                                            @foreach($plan->features_list as $feat)
+                                                <li class="flex items-start gap-2.5">
+                                                    <span class="w-4 h-4 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-[11px] flex-shrink-0">✓</span>
+                                                    <span>{{ $feat }}</span>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
                                 </div>
 
                                 <div class="pt-6 mt-6 border-t border-slate-100">
@@ -695,22 +705,30 @@
                                             <div class="text-[10px] font-extrabold {{ $theme['tag_color'] }} uppercase tracking-widest">{{ $plan->tag }}</div>
                                         @endif
                                         <h3 class="font-display text-2xl font-bold text-slate-900 mt-1">{{ $plan->title }}</h3>
-                                        <p class="text-xs text-slate-500 mt-1">{{ $plan->subtitle }}</p>
+                                        @if($plan->subtitle)
+                                            <p class="text-xs text-slate-500 mt-1">{{ $plan->subtitle }}</p>
+                                        @endif
                                     </div>
 
-                                    <div class="flex items-baseline gap-1">
-                                        <span class="text-3xl font-black text-slate-900 font-display">{{ $plan->display_price }}</span>
-                                        <span class="text-xs text-slate-500 font-medium">{{ $plan->billing_period ?: '/month' }}</span>
-                                    </div>
+                                    @if($plan->price)
+                                        <div class="flex items-baseline gap-1">
+                                            <span class="text-3xl font-black text-slate-900 font-display">{{ $plan->display_price }}</span>
+                                            @if($plan->billing_period)
+                                                <span class="text-xs text-slate-500 font-medium">{{ $plan->billing_period }}</span>
+                                            @endif
+                                        </div>
+                                    @endif
 
-                                    <ul class="space-y-3 text-xs text-slate-700">
-                                        @foreach($plan->features_list as $feat)
-                                            <li class="flex items-start gap-2.5">
-                                                <span class="{{ $theme['check_color'] }} font-bold">✓</span>
-                                                <span>{{ $feat }}</span>
-                                            </li>
-                                        @endforeach
-                                    </ul>
+                                    @if(!empty($plan->features_list))
+                                        <ul class="space-y-3 text-xs text-slate-700">
+                                            @foreach($plan->features_list as $feat)
+                                                <li class="flex items-start gap-2.5">
+                                                    <span class="{{ $theme['check_color'] }} font-bold">✓</span>
+                                                    <span>{{ $feat }}</span>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
                                 </div>
 
                                 <div class="pt-6 mt-6 border-t border-slate-100">
@@ -720,20 +738,20 @@
                                 </div>
                             </div>
                         @endif
-                    @empty
-                        <div class="col-span-3 text-center py-10 bg-slate-50 rounded-2xl border border-slate-200 text-slate-500 text-xs">
-                            Membership tiers will be announced shortly.
-                        </div>
-                    @endforelse
+                    @endforeach
                 </div>
             </section>
+            @endif
 
             <!-- 7. STUDIO MOMENTS (INSTAGRAM GALLERY GRID - Dynamic) -->
             @php
                 if (!isset($galleries)) {
-                    $galleries = \App\Models\CommandoGallery::where('status', 1)->orderBy('order_no', 'asc')->get();
+                    $galleries = \App\Models\CommandoGallery::where('status', 1)
+                        ->when($coaching?->id, fn($q) => $q->where('coaching_id', $coaching->id))
+                        ->orderBy('order_no', 'asc')->get();
                 }
             @endphp
+            @if($galleries->isNotEmpty())
             <section id="gallery" class="space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div>
@@ -743,28 +761,27 @@
                         </div>
                         <p class="text-xs text-slate-500 mt-1">Real atmosphere, verified sparring sessions, and community discipline.</p>
                     </div>
-                    <a href="{{ isset($coaching) && $coaching->instagram ? (str_starts_with($coaching->instagram, 'http') ? $coaching->instagram : 'https://instagram.com/' . ltrim($coaching->instagram, '@')) : 'https://instagram.com' }}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-mono text-blue-600 hover:text-blue-800 shadow-sm transition">
-                        <span class="font-bold">{{ isset($coaching) && $coaching->instagram ? (str_starts_with($coaching->instagram, '@') ? $coaching->instagram : '@' . basename($coaching->instagram)) : '@themovement.alwar' }}</span>
-                        <span class="text-slate-300">•</span>
-                        <span class="text-slate-500 font-sans">12.4k followers</span>
-                    </a>
+                    @if(isset($coaching) && !empty($coaching->instagram))
+                        <a href="{{ str_starts_with($coaching->instagram, 'http') ? $coaching->instagram : 'https://instagram.com/' . ltrim($coaching->instagram, '@') }}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-mono text-blue-600 hover:text-blue-800 shadow-sm transition">
+                            <span class="font-bold">{{ str_starts_with($coaching->instagram, '@') ? $coaching->instagram : '@' . basename($coaching->instagram) }}</span>
+                        </a>
+                    @endif
                 </div>
 
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    @forelse($galleries as $gal)
+                    @foreach($galleries as $gal)
                         <div class="relative group rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100 border border-slate-200 shadow-sm">
                             <img src="{{ $gal->image_url }}" alt="{{ $gal->title }}" title="{{ $gal->title }} - Studio Gallery" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=800&q=80';">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-4">
-                                <span class="text-xs font-bold text-white">{{ $gal->title }}</span>
-                            </div>
+                            @if($gal->title)
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-4">
+                                    <span class="text-xs font-bold text-white">{{ $gal->title }}</span>
+                                </div>
+                            @endif
                         </div>
-                    @empty
-                        <div class="col-span-3 text-center py-10 bg-slate-50 rounded-2xl border border-slate-200 text-slate-500 text-xs">
-                            Gallery photos will be updated soon.
-                        </div>
-                    @endforelse
+                    @endforeach
                 </div>
             </section>
+            @endif
 
             <!-- 8. TRUST & SAFETY PROTOCOLS BANNER (Dynamic Contact) -->
             <section class="rounded-3xl p-7 sm:p-9 text-white shadow-xl overflow-hidden bg-cover bg-center" style="background-image: linear-gradient(to right, rgba(37, 99, 235, 0.94), rgba(79, 70, 229, 0.94), rgba(13, 148, 136, 0.94)), url('https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1600&q=80');">
@@ -782,9 +799,14 @@
                         <button onclick="document.getElementById('trial').scrollIntoView({behavior: 'smooth'})" class="px-5 py-3 rounded-xl bg-white text-blue-700 font-bold text-xs hover:bg-blue-50 transition shadow-md">
                             Book Complimentary Session
                         </button>
-                        <a href="tel:{{ $deskPhoneClean ?? '01442839901' }}" class="px-5 py-3 rounded-xl bg-black/20 hover:bg-black/30 backdrop-blur-md text-white font-bold text-xs border border-white/20 transition">
-                            Call Desk
-                        </a>
+                        @php
+                            $callPhone = $studioLocation?->phone ?: $cPhone;
+                        @endphp
+                        @if($callPhone)
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $callPhone) }}" class="px-5 py-3 rounded-xl bg-black/20 hover:bg-black/30 backdrop-blur-md text-white font-bold text-xs border border-white/20 transition">
+                                Call Desk
+                            </a>
+                        @endif
                     </div>
                 </div>
             </section>
@@ -821,6 +843,150 @@
 
     // Dynamic AJAX submission for Commando Classes Free Trial
     document.addEventListener('DOMContentLoaded', function() {
+        // Core Disciplines Buttery-Smooth Automatic Slider (2-second interval)
+        const wrapper = document.getElementById('disciplinesSliderWrapper');
+        const track = document.getElementById('disciplinesTrack');
+
+        if (wrapper && track) {
+            const originalCount = parseInt(track.dataset.originalCount || '3', 10);
+            let currentIndex = 0;
+            let autoTimer = null;
+            let isUserInteracting = false;
+            let isResetting = false;
+
+            function getStep() {
+                const card = track.querySelector('.discipline-card');
+                if (!card) return 380;
+                const style = window.getComputedStyle(track);
+                const gap = parseFloat(style.columnGap || style.gap || '20');
+                return card.offsetWidth + gap;
+            }
+
+            function setPosition(animate = true) {
+                if (animate) {
+                    track.style.transition = 'transform 650ms cubic-bezier(0.25, 1, 0.5, 1)';
+                } else {
+                    track.style.transition = 'none';
+                }
+                const step = getStep();
+                track.style.transform = `translateX(-${currentIndex * step}px)`;
+            }
+
+            function slideNext() {
+                if (isUserInteracting || isResetting) return;
+
+                currentIndex++;
+                setPosition(true);
+
+                // If reached or passed the cloned duplicate point
+                if (currentIndex >= originalCount) {
+                    isResetting = true;
+                    // After the 650ms smooth transition ends, instantly reset to 0
+                    setTimeout(() => {
+                        currentIndex = 0;
+                        setPosition(false);
+                        isResetting = false;
+                    }, 680);
+                }
+            }
+
+            function startTimer() {
+                stopTimer();
+                autoTimer = setInterval(slideNext, 2000);
+            }
+
+            function stopTimer() {
+                if (autoTimer) {
+                    clearInterval(autoTimer);
+                    autoTimer = null;
+                }
+            }
+
+            // Pause on hover
+            wrapper.addEventListener('mouseenter', function () {
+                isUserInteracting = true;
+                stopTimer();
+            });
+
+            wrapper.addEventListener('mouseleave', function () {
+                isUserInteracting = false;
+                startTimer();
+            });
+
+            // Pause on touch
+            wrapper.addEventListener('touchstart', function () {
+                isUserInteracting = true;
+                stopTimer();
+            }, { passive: true });
+
+            wrapper.addEventListener('touchend', function () {
+                isUserInteracting = false;
+                startTimer();
+            }, { passive: true });
+
+            // Window resize handler to maintain exact pixel positioning
+            window.addEventListener('resize', function () {
+                setPosition(false);
+            });
+
+            // Touch Swipe & Mouse Drag
+            let isDown = false;
+            let startX = 0;
+            let dragDistance = 0;
+
+            function handleDragStart(x) {
+                if (isResetting) return;
+                isDown = true;
+                isUserInteracting = true;
+                stopTimer();
+                startX = x;
+                dragDistance = 0;
+                track.style.transition = 'none';
+                track.classList.add('cursor-grabbing');
+                track.classList.remove('cursor-grab');
+            }
+
+            function handleDragMove(x) {
+                if (!isDown) return;
+                dragDistance = x - startX;
+                const step = getStep();
+                track.style.transform = `translateX(-${currentIndex * step - dragDistance}px)`;
+            }
+
+            function handleDragEnd() {
+                if (!isDown) return;
+                isDown = false;
+                track.classList.remove('cursor-grabbing');
+                track.classList.add('cursor-grab');
+
+                const threshold = 60;
+                if (dragDistance < -threshold) {
+                    slideNext();
+                } else if (dragDistance > threshold) {
+                    currentIndex = currentIndex > 0 ? currentIndex - 1 : originalCount - 1;
+                    setPosition(true);
+                } else {
+                    setPosition(true);
+                }
+
+                setTimeout(() => {
+                    isUserInteracting = false;
+                    startTimer();
+                }, 1000);
+            }
+
+            track.addEventListener('mousedown', (e) => handleDragStart(e.pageX));
+            window.addEventListener('mousemove', (e) => { if (isDown) handleDragMove(e.pageX); });
+            window.addEventListener('mouseup', () => { if (isDown) handleDragEnd(); });
+
+            track.addEventListener('touchstart', (e) => handleDragStart(e.touches[0].pageX), { passive: true });
+            track.addEventListener('touchmove', (e) => handleDragMove(e.touches[0].pageX), { passive: true });
+            track.addEventListener('touchend', handleDragEnd);
+
+            // Start 2-second automatic sliding
+            startTimer();
+        }
+
         const trialForm = document.getElementById('commando-trial-form');
         const successBox = document.getElementById('trial-success');
         const errorBox = document.getElementById('trial-error');

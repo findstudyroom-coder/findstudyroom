@@ -33,7 +33,8 @@ public function website(Request $request){
     $tutors = \App\Models\Tutor::latest()->take(6)->get();
     $blogs = Blog::where('status', 'published')->latest('published_at')->take(3)->get();
     $topStates = \App\Models\State::withCount('libraries')->has('libraries')->orderByDesc('libraries_count')->take(10)->get();
-    return view('website', compact('library', 'tutors', 'blogs', 'topStates'));
+    $homeBanners = \App\Models\HomeBanner::where('status', 1)->orderBy('order_no', 'asc')->orderBy('id', 'asc')->get();
+    return view('website', compact('library', 'tutors', 'blogs', 'topStates', 'homeBanners'));
 }
 
 public function blogIndex()
@@ -454,19 +455,11 @@ public function about()
             })
             ->orderBy('order_no', 'asc')->get();
 
-        if ($plans->isEmpty()) {
-            $plans = \App\Models\CommandoPlan::where('status', 1)->orderBy('order_no', 'asc')->get();
-        }
-
         $galleries = \App\Models\CommandoGallery::where('status', 1)
             ->where(function($q) use ($coachingId, $coachingName) {
                 $q->where('coaching_id', $coachingId)->orWhere('coaching_name', $coachingName);
             })
             ->orderBy('order_no', 'asc')->get();
-
-        if ($galleries->isEmpty()) {
-            $galleries = \App\Models\CommandoGallery::where('status', 1)->orderBy('order_no', 'asc')->get();
-        }
 
         return view('the-movement', compact('commandoClasses', 'instructors', 'schedules', 'plans', 'galleries', 'coaching'));
     }
