@@ -103,16 +103,9 @@ class CommandoInstructor extends Model
      */
     public function getImageUrlAttribute(): string
     {
-        if (empty($this->image)) {
-            return 'https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=400&q=80';
-        }
-
-        $image = ltrim(preg_replace('/^file:\/\/\/?/i', '', trim($this->image)), '/');
-
-        if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://')) {
-            return $image;
-        }
-
-        return asset($image);
+        return \App\Services\ImageService::resolveUrl(
+            $this->image,
+            'https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=400&q=80'
+        );
     }
 }

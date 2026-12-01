@@ -53,4 +53,49 @@ class ImageService
     {
         return self::getEducationalImage('classroom', 800, 600);
     }
+
+    /**
+     * Resolve an uploaded or external image path into a reliable public URL
+     * across both public/ docroot (artisan serve) and root docroot (Hostinger/XAMPP).
+     */
+    public static function resolveUrl(?string $path, string $fallback = ''): string
+    {
+        if (empty($path)) {
+            return $fallback;
+        }
+
+        $clean = str_replace('\\', '/', trim($path));
+        $clean = preg_replace('/^file:\/\/\/?/i', '', $clean);
+        $clean = ltrim($clean, '/');
+
+        if ($clean === '') {
+            return $fallback;
+        }
+
+        if (str_starts_with($clean, 'http://') || str_starts_with($clean, 'https://') || str_starts_with($clean, 'data:')) {
+            return $clean;
+        }
+
+        $relative = ltrim(preg_replace('/^public\//i', '', $clean), '/');
+
+        // Check if file exists directly at project root rather than inside public/
+        if (!file_exists(public_path($relative)) && file_exists(base_path($relative))) {
+            return asset($relative);
+        }
+
+        $docRoot = str_replace('\\', '/', rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/\\'));
+        $publicDir = str_replace('\\', '/', rtrim(public_path(), '/\\'));
+        $scriptFile = str_replace('\\', '/', $_SERVER['SCRIPT_FILENAME'] ?? '');
+
+        $isPublicDocRoot = PHP_SAPI === 'cli-server'
+            || ($docRoot !== '' && $publicDir !== '' && strcasecmp(realpath($docRoot) ?: $docRoot, realpath($publicDir) ?: $publicDir) === 0)
+            || ($scriptFile !== '' && str_ends_with($scriptFile, '/server.php'));
+
+        $assetBase = strtolower(rtrim(asset(''), '/'));
+        if (!$isPublicDocRoot && !str_ends_with($assetBase, '/public')) {
+            return asset('public/' . $relative);
+        }
+
+        return asset($relative);
+    }
 }

@@ -762,8 +762,14 @@
                         <p class="text-xs text-slate-500 mt-1">Real atmosphere, verified sparring sessions, and community discipline.</p>
                     </div>
                     @if(isset($coaching) && !empty($coaching->instagram))
-                        <a href="{{ str_starts_with($coaching->instagram, 'http') ? $coaching->instagram : 'https://instagram.com/' . ltrim($coaching->instagram, '@') }}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-mono text-blue-600 hover:text-blue-800 shadow-sm transition">
-                            <span class="font-bold">{{ str_starts_with($coaching->instagram, '@') ? $coaching->instagram : '@' . basename($coaching->instagram) }}</span>
+                        @php
+                            $igRaw = trim($coaching->instagram);
+                            $igPath = strtok($igRaw, '?');
+                            $igHandle = ltrim(basename(rtrim($igPath, '/')), '@');
+                            $igUrl = str_starts_with($igRaw, 'http') ? $igRaw : 'https://instagram.com/' . $igHandle;
+                        @endphp
+                        <a href="{{ $igUrl }}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-mono text-blue-600 hover:text-blue-800 shadow-sm transition">
+                            <span class="font-bold">{{ '@' . $igHandle }}</span>
                         </a>
                     @endif
                 </div>

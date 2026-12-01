@@ -33,26 +33,18 @@ class Coaching extends Model
 
     public function getLogoUrlAttribute()
     {
-        if (!$this->logo) {
-            return 'https://ui-avatars.com/api/?name=' . urlencode($this->coaching_name) . '&background=0ea5e9&color=fff';
-        }
-        $logo = ltrim(preg_replace('/^file:\/\/\/?/i', '', trim($this->logo)), '/');
-        if (str_starts_with($logo, 'http://') || str_starts_with($logo, 'https://')) {
-            return $logo;
-        }
-        return asset($logo);
+        return \App\Services\ImageService::resolveUrl(
+            $this->logo,
+            'https://ui-avatars.com/api/?name=' . urlencode($this->coaching_name) . '&background=0ea5e9&color=fff'
+        );
     }
 
     public function getCoverImageUrlAttribute()
     {
-        if (!$this->cover_image) {
-            return 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=1200&q=80';
-        }
-        $cover = ltrim(preg_replace('/^file:\/\/\/?/i', '', trim($this->cover_image)), '/');
-        if (str_starts_with($cover, 'http://') || str_starts_with($cover, 'https://')) {
-            return $cover;
-        }
-        return asset($cover);
+        return \App\Services\ImageService::resolveUrl(
+            $this->cover_image,
+            'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=1200&q=80'
+        );
     }
 
     public function classes()

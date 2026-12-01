@@ -39,7 +39,7 @@ class AuthController extends Controller
             'password' => $request->password,
         ];
 
-        $remember = $request->has('remember');
+        $remember = $request->has('remember') && \Illuminate\Support\Facades\Schema::hasColumn('admins', 'remember_token');
 
         if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();

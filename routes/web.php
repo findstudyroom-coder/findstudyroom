@@ -682,4 +682,23 @@ Route::middleware(['auth', 'coaching.admin'])->prefix('coaching')->name('coachin
     Route::get('/gallery', [\App\Http\Controllers\CoachingAdmin\CoachingContentController::class, 'gallery'])->name('gallery.index');
 });
 
+// Safe static fallback routes for uploaded files across root/public docroots
+Route::get('/uploads/{path}', function ($path) {
+    $base = realpath(public_path('uploads'));
+    $target = $base ? realpath($base . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, ltrim($path, '/\\'))) : false;
+    if ($base && $target && str_starts_with($target, $base . DIRECTORY_SEPARATOR) && is_file($target)) {
+        return response()->file($target, ['Cache-Control' => 'public, max-age=86400']);
+    }
+    abort(404);
+})->where('path', '.*')->withoutMiddleware([\App\Http\Middleware\PreventBackHistory::class]);
+
+Route::get('/public/uploads/{path}', function ($path) {
+    $base = realpath(public_path('uploads'));
+    $target = $base ? realpath($base . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, ltrim($path, '/\\'))) : false;
+    if ($base && $target && str_starts_with($target, $base . DIRECTORY_SEPARATOR) && is_file($target)) {
+        return response()->file($target, ['Cache-Control' => 'public, max-age=86400']);
+    }
+    abort(404);
+})->where('path', '.*')->withoutMiddleware([\App\Http\Middleware\PreventBackHistory::class]);
+
 
