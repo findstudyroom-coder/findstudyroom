@@ -108,7 +108,7 @@ class CommandoGalleryController extends Controller
 
         CommandoGallery::create($validated);
 
-        if (auth('coaching_admin')->check()) {
+        if (\Illuminate\Support\Facades\Auth::check() && !\Illuminate\Support\Facades\Auth::user()->isSuperAdmin()) {
             return redirect()->route('coaching.gallery.index')->with('success', 'Studio Gallery image added successfully.');
         }
 
@@ -176,7 +176,7 @@ class CommandoGalleryController extends Controller
 
         $gallery->update($validated);
 
-        if (auth('coaching_admin')->check()) {
+        if (\Illuminate\Support\Facades\Auth::check() && !\Illuminate\Support\Facades\Auth::user()->isSuperAdmin()) {
             return redirect()->route('coaching.gallery.index')->with('success', 'Studio Gallery image updated successfully.');
         }
 
@@ -196,7 +196,7 @@ class CommandoGalleryController extends Controller
 
         $gallery->delete();
 
-        if (auth('coaching_admin')->check()) {
+        if (\Illuminate\Support\Facades\Auth::check() && !\Illuminate\Support\Facades\Auth::user()->isSuperAdmin()) {
             return redirect()->route('coaching.gallery.index')->with('success', 'Studio Gallery photo deleted successfully.');
         }
 

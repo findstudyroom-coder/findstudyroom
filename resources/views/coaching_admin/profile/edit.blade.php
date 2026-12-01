@@ -302,7 +302,7 @@
                             @foreach($coaching->gallery_images as $gImg)
                             <div class="col-4 col-sm-3 col-md-2 position-relative" id="gallery-card-{{ $loop->index }}">
                                 <div class="ratio ratio-1x1 rounded-3 overflow-hidden border border-white/10">
-                                    <img src="{{ asset($gImg) }}" class="object-fit-cover w-100 h-100" alt="Gallery Photo">
+                                    <img src="{{ \App\Services\ImageService::resolveUrl($gImg) }}" class="object-fit-cover w-100 h-100" alt="Gallery Photo">
                                 </div>
                                 <button type="button" class="btn btn-danger btn-sm p-1 position-absolute top-0 end-0 m-1 rounded-circle" style="width: 24px; height: 24px; font-size: 10px;" onclick="removeGalleryPhoto('{{ $gImg }}', 'gallery-card-{{ $loop->index }}')" title="Remove Photo">
                                     <i class="fas fa-times"></i>

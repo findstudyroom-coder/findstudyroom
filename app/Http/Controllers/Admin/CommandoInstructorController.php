@@ -104,6 +104,10 @@ class CommandoInstructorController extends Controller
 
         CommandoInstructor::create($validated);
 
+        if (\Illuminate\Support\Facades\Auth::check() && !\Illuminate\Support\Facades\Auth::user()->isSuperAdmin()) {
+            return redirect()->route('coaching.instructors.index')->with('success', 'Master Instructor added successfully.');
+        }
+
         return redirect()->route('commando-instructors.index')->with('success', 'Master Instructor added successfully.');
     }
 
@@ -163,6 +167,10 @@ class CommandoInstructorController extends Controller
 
         $instructor->update($validated);
 
+        if (\Illuminate\Support\Facades\Auth::check() && !\Illuminate\Support\Facades\Auth::user()->isSuperAdmin()) {
+            return redirect()->route('coaching.instructors.index')->with('success', 'Master Instructor updated successfully.');
+        }
+
         return redirect()->route('commando-instructors.index')->with('success', 'Master Instructor updated successfully.');
     }
 
@@ -173,6 +181,10 @@ class CommandoInstructorController extends Controller
     {
         $instructor = CommandoInstructor::findOrFail($id);
         $instructor->delete();
+
+        if (\Illuminate\Support\Facades\Auth::check() && !\Illuminate\Support\Facades\Auth::user()->isSuperAdmin()) {
+            return redirect()->route('coaching.instructors.index')->with('success', 'Master Instructor deleted successfully.');
+        }
 
         return redirect()->route('commando-instructors.index')->with('success', 'Master Instructor deleted successfully.');
     }

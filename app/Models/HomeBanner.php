@@ -34,16 +34,10 @@ class HomeBanner extends Model
      */
     public function getImageUrlAttribute(): string
     {
-        $img = trim((string)$this->bg_img);
-        if (empty($img)) {
-            return 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2000&auto=format&fit=crop';
-        }
-
-        if (str_starts_with($img, 'http://') || str_starts_with($img, 'https://')) {
-            return $img;
-        }
-
-        return asset($img);
+        return \App\Services\ImageService::resolveUrl(
+            $this->bg_img,
+            'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2000&auto=format&fit=crop'
+        );
     }
 
     /**

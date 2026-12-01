@@ -20,11 +20,18 @@ class CoachingSetupService
     public static function ensureSchema(): void
     {
         try {
-            // 1. Add coaching_id to admins table if missing
-            if (Schema::hasTable('admins') && !Schema::hasColumn('admins', 'coaching_id')) {
-                Schema::table('admins', function (Blueprint $table) {
-                    $table->unsignedBigInteger('coaching_id')->nullable()->after('id')->index();
-                });
+            // 1. Add coaching_id & remember_token to admins table if missing
+            if (Schema::hasTable('admins')) {
+                if (!Schema::hasColumn('admins', 'coaching_id')) {
+                    Schema::table('admins', function (Blueprint $table) {
+                        $table->unsignedBigInteger('coaching_id')->nullable()->after('id')->index();
+                    });
+                }
+                if (!Schema::hasColumn('admins', 'remember_token')) {
+                    Schema::table('admins', function (Blueprint $table) {
+                        $table->rememberToken()->nullable()->after('password');
+                    });
+                }
             }
 
             // 2. Create coaching_leads table if missing
