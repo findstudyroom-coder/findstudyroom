@@ -176,27 +176,48 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
 
 <!-- HERO SECTION WITH DYNAMIC BANNER (Compact & No Slider Signs) -->
 <section class="relative min-h-[400px] lg:min-h-[440px] flex items-center overflow-hidden bg-[#071322]">
-  <!-- Dynamic Background Slider -->
-  <div class="absolute inset-0 z-0">
+  <!-- Dynamic Clickable Background Slider -->
+  <div class="absolute inset-0 z-10">
     @foreach($bannerSlides as $index => $slide)
-      <div class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out {{ $index == 0 ? 'opacity-100' : 'opacity-0' }}" style="background-image: url('{{ $slide['bg_img'] }}');"></div>
+      @php
+          $bgHasHeadline = trim((string)($slide['title_pre'] ?? '')) !== ''
+              || trim((string)($slide['highlight'] ?? '')) !== ''
+              || trim((string)($slide['title_post'] ?? '')) !== '';
+          $bgHasLink = !empty(trim((string)($slide['raw_btn_link'] ?? $slide['btn_link'] ?? '')));
+      @endphp
+      @if($bgHasLink)
+        <a href="{{ $slide['btn_link'] }}"
+           data-has-link="1"
+           aria-label="{{ trim((string)($slide['highlight'] ?? '')) ?: 'Explore Banner' }}"
+           class="hero-bg-slide block absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out cursor-pointer {{ $index == 0 ? 'opacity-100 pointer-events-auto z-10' : 'opacity-0 pointer-events-none z-0' }}"
+           style="background-image: url('{{ $slide['bg_img'] }}');">
+          @if($bgHasHeadline)
+            <div class="absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 pointer-events-none"></div>
+          @endif
+        </a>
+      @else
+        <div data-has-link="0"
+             class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out pointer-events-none {{ $index == 0 ? 'opacity-100 z-10' : 'opacity-0 z-0' }}"
+             style="background-image: url('{{ $slide['bg_img'] }}');">
+          @if($bgHasHeadline)
+            <div class="absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 pointer-events-none"></div>
+          @endif
+        </div>
+      @endif
     @endforeach
   </div>
-  
-  <!-- Sleek Dark Navy Gradient Overlay matching Stitch Design -->
-  <div class="absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 z-0"></div>
 
   <!-- Ambient Glow Effects -->
-  <div class="absolute -top-28 -left-28 w-96 h-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none z-0"></div>
-  <div class="absolute -bottom-28 right-1/4 w-96 h-96 bg-yellow-400/10 rounded-full blur-3xl pointer-events-none z-0"></div>
+  <div class="absolute -top-28 -left-28 w-96 h-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none z-10"></div>
+  <div class="absolute -bottom-28 right-1/4 w-96 h-96 bg-yellow-400/10 rounded-full blur-3xl pointer-events-none z-10"></div>
   
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 relative z-10 w-full flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 relative z-20 pointer-events-none w-full flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10">
     
     <!-- Left Content: Dynamic Auto-Sliding Banner -->
-    <div class="w-full lg:w-1/2 text-left relative flex flex-col justify-center" id="heroBannerWrapper">
+    <div class="w-full lg:w-1/2 text-left relative flex flex-col justify-center pointer-events-none" id="heroBannerWrapper">
       
       <!-- Slide Track -->
-      <div class="relative w-full min-h-[170px] sm:min-h-[190px]">
+      <div class="relative w-full min-h-[170px] sm:min-h-[190px] pointer-events-none">
         @foreach($bannerSlides as $idx => $slide)
           @php
               $hasTag = !empty(trim((string)($slide['tag'] ?? '')));
@@ -205,39 +226,36 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
               $hasTitlePost = trim((string)($slide['title_post'] ?? '')) !== '';
               $hasHeadline = $hasTitlePre || $hasHighlight || $hasTitlePost;
               $hasBtnText = !empty(trim((string)($slide['btn_text'] ?? '')));
-              $hasRawLink = !empty(trim((string)($slide['raw_btn_link'] ?? $slide['btn_link'] ?? '')));
           @endphp
-          <div class="hero-text-slide transition-all duration-500 ease-out {{ $idx === 0 ? 'opacity-100 translate-x-0 relative z-10' : 'opacity-0 translate-x-6 absolute inset-0 pointer-events-none z-0' }}" data-slide="{{ $idx }}">
+          <div class="hero-text-slide pointer-events-none transition-all duration-500 ease-out {{ $idx === 0 ? 'opacity-100 translate-x-0 relative z-10' : 'opacity-0 translate-x-6 absolute inset-0 z-0' }}" data-slide="{{ $idx }}">
             
-            @if($hasTag)
-              <!-- Pill Tag -->
-              <div class="mb-3">
-                <span class="border {{ $slide['tag_border'] }} uppercase tracking-wider text-[11px] font-extrabold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-sm">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-ping"></span>
-                  {{ $slide['tag'] }}
-                </span>
-              </div>
-            @endif
-
             @if($hasHeadline)
+              @if($hasTag)
+                <!-- Pill Tag -->
+                <div class="mb-3">
+                  <span class="border {{ $slide['tag_border'] }} uppercase tracking-wider text-[11px] font-extrabold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-ping"></span>
+                    {{ $slide['tag'] }}
+                  </span>
+                </div>
+              @endif
+
               <!-- Title with Optional Signature Yellow Highlight -->
               <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white mb-5 leading-tight tracking-tight">
                 {{ $slide['title_pre'] }}@if($hasHighlight)<span class="bg-[#fef08a] text-slate-900 px-2.5 py-0.5 rounded-lg inline-block my-0.5 font-black shadow-sm">{{ $slide['highlight'] }}</span>@endif{{ $slide['title_post'] }}
               </h1>
-            @endif
-            
-            {{-- Description text commented out for compact sleek height: {{ $slide['desc'] ?? '' }} --}}
+              
+              {{-- Description text commented out for compact sleek height: {{ $slide['desc'] ?? '' }} --}}
 
-            @if($hasBtnText)
-              <!-- Yellow CTA Button -->
-              <div>
-                <a href="{{ $slide['btn_link'] }}" class="bg-[#fde047] hover:bg-yellow-400 text-slate-950 font-bold px-6 py-2.5 rounded-full inline-flex items-center gap-2 shadow-lg shadow-yellow-400/20 hover:shadow-yellow-400/40 transition-all transform hover:-translate-y-0.5 text-sm sm:text-base">
-                  <span>{{ $slide['btn_text'] }}</span>
-                  <svg class="w-4 h-4 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </a>
-              </div>
-            @elseif($hasRawLink && !$hasTag && !$hasHeadline)
-              <a href="{{ $slide['btn_link'] }}" class="block w-full min-h-[170px] sm:min-h-[190px]" aria-label="Banner Link"></a>
+              @if($hasBtnText)
+                <!-- Yellow CTA Button -->
+                <div class="pointer-events-auto inline-block">
+                  <a href="{{ $slide['btn_link'] }}" class="bg-[#fde047] hover:bg-yellow-400 text-slate-950 font-bold px-6 py-2.5 rounded-full inline-flex items-center gap-2 shadow-lg shadow-yellow-400/20 hover:shadow-yellow-400/40 transition-all transform hover:-translate-y-0.5 text-sm sm:text-base">
+                    <span>{{ $slide['btn_text'] }}</span>
+                    <svg class="w-4 h-4 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                  </a>
+                </div>
+              @endif
             @endif
 
           </div>
@@ -247,7 +265,7 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
     </div>
 
     <!-- Right Content (Search Box - Compact & Aligned) -->
-    <div class="w-full lg:w-1/2 relative">
+    <div class="w-full lg:w-1/2 relative pointer-events-auto">
       
       <div class="w-full max-w-md mx-auto lg:mx-0 lg:ml-auto animate-slide-up stagger-3 bg-white rounded-2xl p-5 sm:p-6 shadow-2xl">
         
@@ -408,22 +426,28 @@ document.addEventListener('DOMContentLoaded', function() {
         // Transition Text Slides
         textSlides.forEach((slide, idx) => {
             if (idx === currentSlide) {
-                slide.classList.remove('opacity-0', 'translate-x-6', 'pointer-events-none', 'z-0');
+                slide.classList.remove('opacity-0', 'translate-x-6', 'z-0');
                 slide.classList.add('opacity-100', 'translate-x-0', 'relative', 'z-10');
             } else {
                 slide.classList.remove('opacity-100', 'translate-x-0', 'relative', 'z-10');
-                slide.classList.add('opacity-0', 'translate-x-6', 'pointer-events-none', 'z-0');
+                slide.classList.add('opacity-0', 'translate-x-6', 'z-0');
             }
         });
 
-        // Transition Background Image Slides
+        // Transition Clickable Background Image Slides
         bgSlides.forEach((bg, idx) => {
+            const hasLink = bg.dataset.hasLink === '1';
             if (idx === currentSlide) {
-                bg.classList.remove('opacity-0');
-                bg.classList.add('opacity-100');
+                bg.classList.remove('opacity-0', 'z-0', 'pointer-events-none');
+                bg.classList.add('opacity-100', 'z-10');
+                if (hasLink) {
+                    bg.classList.add('pointer-events-auto');
+                } else {
+                    bg.classList.add('pointer-events-none');
+                }
             } else {
-                bg.classList.remove('opacity-100');
-                bg.classList.add('opacity-0');
+                bg.classList.remove('opacity-100', 'z-10', 'pointer-events-auto');
+                bg.classList.add('opacity-0', 'z-0', 'pointer-events-none');
             }
         });
     }
