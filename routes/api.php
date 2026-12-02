@@ -17,6 +17,10 @@ use App\Http\Controllers\Api\PublicApiController;
 // Public Routes
 
 Route::post('/auth/login', [AuthController::class, 'login']);
+
+
+
+
 Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
 
 // Authenticated Routes
