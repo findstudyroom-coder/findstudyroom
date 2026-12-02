@@ -2,9 +2,10 @@
 /node_modules
 /public/build
 /public/hot
-/public/storage
+public/storage
 /storage/*.key
 /vendor
+public
 .env
 .env.backup
 .env.production
