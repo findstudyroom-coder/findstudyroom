@@ -328,14 +328,14 @@
             </div>
         </div>
 
-        @if(!empty($isSuperAdminPreview))
+        {{--@if(!empty($isSuperAdminPreview))
         <div class="px-3 pt-2">
             <div class="alert alert-warning py-1.5 px-2.5 mb-0 text-xs rounded-2 d-flex align-items-center justify-content-between" style="font-size: 11px;">
                 <span><i class="fas fa-eye me-1"></i> Super Admin Mode</span>
                 <a href="{{ route('dashboard') }}" class="btn btn-dark btn-sm py-0 px-1.5" style="font-size: 10px;">Back</a>
             </div>
         </div>
-        @endif
+        @endif--}}
 
         <!-- Navigation Links -->
         <ul class="coaching-nav">
@@ -369,7 +369,7 @@
                 </a>
             </li>
 
-            <li class="nav-section-title">CURRICULUM &amp; MEDIA</li>
+            {{--<li class="nav-section-title">CURRICULUM &amp; MEDIA</li>
             <li>
                 <a href="{{ route('coaching.classes.index') }}" class="nav-link {{ request()->routeIs('coaching.classes.*') ? 'active' : '' }}">
                     <i class="fas fa-graduation-cap"></i>
@@ -407,7 +407,7 @@
                     <i class="fas fa-external-link-alt text-warning"></i>
                     <span>View Public Page</span>
                 </a>
-            </li>
+            </li>--}}
         </ul>
 
         <!-- Bottom User Footer -->
