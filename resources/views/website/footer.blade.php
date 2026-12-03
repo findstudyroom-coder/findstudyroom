@@ -3,30 +3,13 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8">
         <!-- Brand -->
         <div class="space-y-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center">
-            <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="pinGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" style="stop-color:#14B8A6" />
-                  <stop offset="100%" style="stop-color:#14B8A6" />
-                </linearGradient>
-              </defs>
-
-              <path d="M50 110C35 95 15 75 15 50C15 30.67 30.67 15 50 15C69.33 15 85 30.67 85 50C85 75 65 95 50 110Z"
-                    fill="url(#pinGradient)" />
-
-              <circle cx="50" cy="50" r="22" fill="white" />
-
-              <path d="M50 58V40C46 38 42 38 38 40V58C42 56 46 56 50 58Z"
-                    fill="#4ADE80" stroke="#333" stroke-width="0.5" />
-
-              <path d="M50 58V40C54 38 58 38 62 40V58C58 56 54 56 50 58Z"
-                    fill="#F87171" stroke="#333" stroke-width="0.5" />
-            </svg>
-          </div>
-            <span class="font-display font-bold text-lg">Findstudyroom</span>
-          </div>
+          <a href="{{ url('/') }}" class="inline-flex items-center">
+            @include('partials.brand-logo', [
+                'variant' => 'dark',
+                'svgClass' => 'h-9 sm:h-10 w-auto',
+                'svgStyle' => '',
+            ])
+          </a>
           <p class="text-gray-300 text-sm">Connecting students with the best tutors and coaching institutes across India.</p>
           <div class="flex items-center gap-3 mt-2">
             <a href="https://www.instagram.com/findstudyroom/" target="_blank" rel="noopener noreferrer" class="text-gray-300 hover:text-white transition-colors" aria-label="Instagram">

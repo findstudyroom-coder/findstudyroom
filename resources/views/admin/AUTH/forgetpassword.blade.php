@@ -4,8 +4,7 @@
         <!-- Required meta tags -->
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-        <!-- <link rel="icon" href="/assets/images/fav.svg" type="image/x-icon"> -->
-        <link rel="icon" href="{{ asset('public/assets/images/fav.svg')}}" type="image/x-icon">
+        <link rel="icon" type="image/svg+xml" href="{{ asset('public/uploads/fav.svg') }}">
         <!-- Bootstrap CSS -->
         <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
@@ -74,7 +73,12 @@
 
 						<div class="text-center mt-4">
 							<!-- <h1 class="h2">Forget password</h1> -->
-                            <img src="{{ asset('public/assets/images/door.jpeg')}}" alt="homepage" class="dark-logo" height="50px" width="50px" />
+                            <div class="mb-3">
+                                @include('partials.brand-logo', [
+                                    'variant' => 'light',
+                                    'svgStyle' => 'height: 40px; width: auto; max-width: 220px; display: block;',
+                                ])
+                            </div>
                             <h1 class="h2">Forget password</h1>
 							<p class="lead">
 								Enter your email to reset your password.

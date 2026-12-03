@@ -32,7 +32,7 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
       "@type": "Organization",
       "name": "Findstudyroom",
       "url": "{{ url('/') }}",
-      "logo": "{{ asset('public/uploads/fav.svg') }}"
+      "logo": "{{ asset('public/uploads/logo.svg') }}"
     }
   ]
 }

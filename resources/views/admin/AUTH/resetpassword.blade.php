@@ -6,8 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>quicktech</title>
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-    <link rel="icon" href="{{ asset('public/assets/images/fav.svg')}}
-    " type="image/x-icon">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('public/uploads/fav.svg') }}">
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
         <script src="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
@@ -176,7 +175,12 @@ button[disabled] {
             @csrf
             <input type="hidden" name="email" value=" ">
         
-            <img src="{{ asset('public/assets/images/door.jpeg')}}" id="signupLogo" />
+            <div class="text-center mb-3">
+                @include('partials.brand-logo', [
+                    'variant' => 'light',
+                    'svgStyle' => 'height: 40px; width: auto; max-width: 220px; display: block;',
+                ])
+            </div>
             <h2 class="formTitle">Reset Password</h2>
             <div class="inputDiv">
                 <label class="inputLabel" for="password">OTP</label>

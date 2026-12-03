@@ -1,6 +1,13 @@
 <aside class="sidebar">
 
-    <h2 class="logo">📚 Findstudyroom</h2>
+    <div class="mb-3">
+        <a href="{{ route('dashboard') }}" class="d-inline-block text-decoration-none">
+            @include('partials.brand-logo', [
+                'variant' => 'dark',
+                'svgStyle' => 'height: 36px; width: auto; max-width: 190px; display: block;',
+            ])
+        </a>
+    </div>
     <p class="section-title">Library Admin</p>
 
     <ul>

@@ -2,29 +2,12 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="relative flex items-center justify-between h-16">
       <div class="flex items-center gap-2">
-        <a href="{{ url('/') }}" class="flex items-center gap-2">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center">
-            <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="pinGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" style="stop-color:#14B8A6" />
-                  <stop offset="100%" style="stop-color:#14B8A6" />
-                </linearGradient>
-              </defs>
-
-              <path d="M50 110C35 95 15 75 15 50C15 30.67 30.67 15 50 15C69.33 15 85 30.67 85 50C85 75 65 95 50 110Z"
-                    fill="url(#pinGradient)" />
-
-              <circle cx="50" cy="50" r="22" fill="white" />
-
-              <path d="M50 58V40C46 38 42 38 38 40V58C42 56 46 56 50 58Z"
-                    fill="#4ADE80" stroke="#333" stroke-width="0.5" />
-
-              <path d="M50 58V40C54 38 58 38 62 40V58C58 56 54 56 50 58Z"
-                    fill="#F87171" stroke="#333" stroke-width="0.5" />
-            </svg>
-          </div>
-          <span class="font-display font-bold text-xl text-fg">Findstudyroom</span>
+        <a href="{{ url('/') }}" class="flex items-center">
+          @include('partials.brand-logo', [
+              'variant' => 'light',
+              'svgClass' => 'h-9 sm:h-11 w-auto',
+              'svgStyle' => '',
+          ])
         </a>
 
         <!-- Desktop Nav -->
@@ -69,7 +52,13 @@
 <!-- Mobile Menu -->
 <div id="mobileMenu" class="mobile-menu fixed top-16 left-0 h-[calc(100vh-4rem)] transform -translate-x-full w-72 max-w-full bg-white shadow-xl md:hidden z-50 overflow-y-auto" aria-hidden="true">
   <div class="p-4 border-b border-border flex justify-between items-center">
-    <span class="font-display font-bold text-lg">Menu</span>
+    <a href="{{ url('/') }}" onclick="toggleMobileMenu();" class="flex items-center">
+      @include('partials.brand-logo', [
+          'variant' => 'light',
+          'svgClass' => 'h-8 w-auto',
+          'svgStyle' => '',
+      ])
+    </a>
     <button type="button" onclick="toggleMobileMenu()" class="p-2 rounded-lg hover:bg-gray-100" aria-label="Close menu">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
