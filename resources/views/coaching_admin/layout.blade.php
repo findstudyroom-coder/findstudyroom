@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Coaching Admin Portal') | {{ $currentCoaching->coaching_name ?? 'Findstudyroom' }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('public/uploads/fav.svg') }}">
     
     <!-- Google Fonts & FontAwesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
     <!-- Bootstrap 5 -->
@@ -317,6 +318,14 @@
 
     <!-- SIDEBAR -->
     <aside class="coaching-sidebar" id="coachingSidebar">
+        <div class="px-3 pt-3 pb-1">
+            <a href="{{ url('/') }}" class="d-inline-block text-decoration-none">
+                @include('partials.brand-logo', [
+                    'variant' => 'dark',
+                    'svgStyle' => 'height: 28px; width: auto; max-width: 175px; display: block;',
+                ])
+            </a>
+        </div>
         <!-- Brand Header -->
         <div class="coaching-brand">
             <img src="{{ $currentCoaching->logo_url ?? 'https://ui-avatars.com/api/?name=Coaching&background=0d9488&color=fff' }}" alt="Logo" class="brand-logo">
@@ -361,13 +370,13 @@
                 </a>
             </li>
 
-            <li class="nav-section-title">INSTITUTE PROFILE</li>
+            {{--<li class="nav-section-title">INSTITUTE PROFILE</li>
             <li>
                 <a href="{{ route('coaching.profile') }}" class="nav-link {{ request()->routeIs('coaching.profile*') ? 'active' : '' }}">
                     <i class="fas fa-building"></i>
                     <span>Profile Management</span>
                 </a>
-            </li>
+            </li>--}}
 
             {{--<li class="nav-section-title">CURRICULUM &amp; MEDIA</li>
             <li>

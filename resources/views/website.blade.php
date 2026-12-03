@@ -42,7 +42,7 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
       "@type": "Organization",
       "name": "Findstudyroom",
       "url": "{{ url('/') }}",
-      "logo": "{{ asset('public/uploads/fav.svg') }}",
+      "logo": "{{ asset('public/uploads/logo.svg') }}",
       "email": "findstudyroom@gmail.com",
       "telephone": "+91-8386992953",
       "sameAs": [

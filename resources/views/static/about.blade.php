@@ -8,7 +8,7 @@ $aboutSchema = [
         '@type' => 'Organization',
         'name' => 'Findstudyroom',
         'url' => url('/'),
-        'logo' => asset('public/uploads/fav.svg'),
+        'logo' => asset('public/uploads/logo.svg'),
     'description' => 'Findstudyroom connects learners with verified tutors, coaching institutes, and study libraries across India.',
         'sameAs' => [
             'https://www.facebook.com/findstudyroom',

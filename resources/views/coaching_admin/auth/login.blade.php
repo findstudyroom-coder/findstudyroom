@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coaching Institute Admin Portal | Findstudyroom</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('public/uploads/fav.svg') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
@@ -172,6 +173,14 @@
     <div class="ambient-glow-2"></div>
 
     <div class="login-card">
+        <div class="text-center mb-3">
+            <a href="{{ url('/') }}" class="d-inline-block text-decoration-none">
+                @include('partials.brand-logo', [
+                    'variant' => 'dark',
+                    'svgStyle' => 'height: 36px; width: auto; max-width: 210px; display: block;',
+                ])
+            </a>
+        </div>
         <!-- Icon -->
         <div class="portal-icon">
             <i class="fas fa-graduation-cap"></i>

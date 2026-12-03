@@ -456,12 +456,19 @@
     </section>
     @endif
 
-    <!-- 4. MEET THE MASTER INSTRUCTORS (Dynamic) -->
+    <!-- 4. MEET THE MASTER INSTRUCTORS (Dynamic Automatic Slider) -->
     @php
         if (!isset($instructors)) {
             $instructors = \App\Models\CommandoInstructor::where('status', 1)
                 ->when($coaching?->id, fn($q) => $q->where('coaching_id', $coaching->id))
                 ->orderBy('order_no', 'asc')->get();
+        }
+        $sliderInstructors = $instructors;
+        if ($instructors->count() > 1 && $instructors->count() < 6) {
+            $sliderInstructors = $instructors->concat($instructors);
+            if ($sliderInstructors->count() < 6) {
+                $sliderInstructors = $sliderInstructors->concat($instructors);
+            }
         }
     @endphp
     @if($instructors->isNotEmpty())
@@ -476,55 +483,57 @@
             </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @foreach($instructors as $inst)
-                @php
-                    $theme = $inst->theme_config;
-                @endphp
-                <div class="glass-panel rounded-3xl overflow-hidden flex flex-col justify-between group">
-                    <div>
-                        <div class="h-64 sm:h-72 bg-gradient-to-tr {{ $theme['gradient'] }} border-b border-slate-100 relative p-4 flex items-center justify-center overflow-hidden">
-                            <img src="{{ $inst->image_url }}" alt="{{ $inst->name }} - Instructor" title="{{ $inst->name }}" class="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=400&q=80';">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
-                            @if($inst->rank_badge)
-                                <span class="absolute top-3 right-3 px-3 py-1 rounded-full {{ $theme['rank_badge'] }} font-mono text-[10px] font-extrabold uppercase shadow-md">
-                                    {{ $inst->rank_badge }}
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="p-6 space-y-3">
-                            <div>
-                                <h3 class="font-display text-lg font-bold text-slate-900">{{ $inst->name }}</h3>
-                                @if($inst->role_title)
-                                    <div class="text-[10px] font-extrabold {{ $theme['role_text'] }} uppercase tracking-wider mt-0.5">{{ $inst->role_title }}</div>
+        <div id="instructorsSliderWrapper" class="overflow-hidden py-3 px-1 -mx-1 select-none">
+            <div id="instructorsTrack" data-original-count="{{ $instructors->count() }}" class="flex gap-6 cursor-grab will-change-transform">
+                @foreach($sliderInstructors as $inst)
+                    @php
+                        $theme = $inst->theme_config;
+                    @endphp
+                    <div class="instructor-card flex-shrink-0 w-[290px] sm:w-[330px] md:w-[360px] lg:w-[380px] glass-panel rounded-3xl overflow-hidden flex flex-col justify-between group">
+                        <div>
+                            <div class="h-64 sm:h-72 bg-gradient-to-tr {{ $theme['gradient'] }} border-b border-slate-100 relative p-4 flex items-center justify-center overflow-hidden">
+                                <img src="{{ $inst->image_url }}" alt="{{ $inst->name }} - Instructor" title="{{ $inst->name }}" class="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=400&q=80';">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
+                                @if($inst->rank_badge)
+                                    <span class="absolute top-3 right-3 px-3 py-1 rounded-full {{ $theme['rank_badge'] }} font-mono text-[10px] font-extrabold uppercase shadow-md">
+                                        {{ $inst->rank_badge }}
+                                    </span>
                                 @endif
                             </div>
-                            @if($inst->bio)
-                                <p class="text-xs text-slate-600 leading-relaxed">
-                                    {{ $inst->bio }}
-                                </p>
-                            @endif
-                            @if(!empty($inst->specialties_list) || $inst->experience)
-                                <div class="flex flex-wrap gap-1.5 pt-2">
-                                    @foreach($inst->specialties_list as $specialty)
-                                        <span class="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-700 text-[11px] rounded-lg font-medium">{{ $specialty }}</span>
-                                    @endforeach
-                                    @if($inst->experience)
-                                        <span class="px-2.5 py-1 {{ $theme['exp_badge'] }} text-[11px] rounded-lg font-bold">{{ $inst->experience }}</span>
+
+                            <div class="p-6 space-y-3">
+                                <div>
+                                    <h3 class="font-display text-lg font-bold text-slate-900">{{ $inst->name }}</h3>
+                                    @if($inst->role_title)
+                                        <div class="text-[10px] font-extrabold {{ $theme['role_text'] }} uppercase tracking-wider mt-0.5">{{ $inst->role_title }}</div>
                                     @endif
                                 </div>
-                            @endif
+                                @if($inst->bio)
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        {{ $inst->bio }}
+                                    </p>
+                                @endif
+                                @if(!empty($inst->specialties_list) || $inst->experience)
+                                    <div class="flex flex-wrap gap-1.5 pt-2">
+                                        @foreach($inst->specialties_list as $specialty)
+                                            <span class="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-700 text-[11px] rounded-lg font-medium">{{ $specialty }}</span>
+                                        @endforeach
+                                        @if($inst->experience)
+                                            <span class="px-2.5 py-1 {{ $theme['exp_badge'] }} text-[11px] rounded-lg font-bold">{{ $inst->experience }}</span>
+                                        @endif
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6">
+                            <button onclick="document.getElementById('trial').scrollIntoView({behavior: 'smooth'})" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white border border-slate-200 text-slate-800 text-xs font-bold transition shadow-sm">
+                                View Slots &amp; Bio &gt;
+                            </button>
                         </div>
                     </div>
-
-                    <div class="px-6 pb-6">
-                        <button onclick="document.getElementById('trial').scrollIntoView({behavior: 'smooth'})" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white border border-slate-200 text-slate-800 text-xs font-bold transition shadow-sm">
-                            View Slots &amp; Bio &gt;
-                        </button>
-                    </div>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
         </div>
     </section>
     @endif
@@ -871,19 +880,25 @@
 
     // Dynamic AJAX submission for Commando Classes Free Trial
     document.addEventListener('DOMContentLoaded', function() {
-        // Core Disciplines Buttery-Smooth Automatic Slider (2-second interval)
-        const wrapper = document.getElementById('disciplinesSliderWrapper');
-        const track = document.getElementById('disciplinesTrack');
+        // Reusable Buttery-Smooth Automatic Slider (default 2-second interval, max 2000ms)
+        function initAutoSlider(wrapperId, trackId, cardSelector, intervalMs = 2000) {
+            const wrapper = document.getElementById(wrapperId);
+            const track = document.getElementById(trackId);
+            if (!wrapper || !track) return;
 
-        if (wrapper && track) {
-            const originalCount = parseInt(track.dataset.originalCount || '3', 10);
+            const originalCount = parseInt(track.dataset.originalCount || '0', 10);
+            if (originalCount <= 1) {
+                track.classList.remove('cursor-grab');
+                return;
+            }
+
             let currentIndex = 0;
             let autoTimer = null;
             let isUserInteracting = false;
             let isResetting = false;
 
             function getStep() {
-                const card = track.querySelector('.discipline-card');
+                const card = track.querySelector(cardSelector);
                 if (!card) return 380;
                 const style = window.getComputedStyle(track);
                 const gap = parseFloat(style.columnGap || style.gap || '20');
@@ -920,7 +935,7 @@
 
             function startTimer() {
                 stopTimer();
-                autoTimer = setInterval(slideNext, 2000);
+                autoTimer = setInterval(slideNext, intervalMs);
             }
 
             function stopTimer() {
@@ -1011,9 +1026,12 @@
             track.addEventListener('touchmove', (e) => handleDragMove(e.touches[0].pageX), { passive: true });
             track.addEventListener('touchend', handleDragEnd);
 
-            // Start 2-second automatic sliding
+            // Start automatic sliding
             startTimer();
         }
+
+        initAutoSlider('disciplinesSliderWrapper', 'disciplinesTrack', '.discipline-card', 2000);
+        initAutoSlider('instructorsSliderWrapper', 'instructorsTrack', '.instructor-card', 2000);
 
         const trialForm = document.getElementById('commando-trial-form');
         const successBox = document.getElementById('trial-success');
