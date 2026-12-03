@@ -69,11 +69,45 @@
     .switch-label {
         cursor: pointer;
     }
+    .coachings-master-ui {
+        color: #f1f5f9;
+    }
+    .coachings-master-ui .text-muted {
+        color: #94a3b8 !important;
+    }
+    .coachings-master-ui .stat-card {
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .coachings-master-ui .form-control,
+    .coachings-master-ui .form-select {
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+        border-color: #334155 !important;
+    }
+    .coachings-master-ui .form-control::placeholder {
+        color: #94a3b8 !important;
+        opacity: 1;
+    }
+    .coachings-master-ui .form-control:focus,
+    .coachings-master-ui .form-select:focus {
+        border-color: #f59e0b !important;
+        box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.2) !important;
+    }
+    .coachings-master-ui .btn-status-inactive {
+        color: #cbd5e1 !important;
+        border: 1px solid #64748b !important;
+        background-color: rgba(100, 116, 139, 0.18) !important;
+    }
+    .coachings-master-ui .btn-status-inactive:hover {
+        color: #ffffff !important;
+        background-color: rgba(100, 116, 139, 0.35) !important;
+    }
 </style>
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-4 coachings-master-ui" data-bs-theme="dark">
 
-    <!-- Top Navigation Tabs -->
+    {{--<!-- Top Navigation Tabs -->
     <ul class="nav nav-tabs nav-tabs-dark mb-4">
         <li class="nav-item">
             <a class="nav-link active" href="{{ route('coachings.index') }}">
@@ -110,7 +144,7 @@
                 <i class="fas fa-user-check text-info me-1"></i> Trial Bookings
             </a>
         </li>
-    </ul>
+    </ul>--}}
 
     <!-- Header & Action Buttons -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
@@ -168,11 +202,11 @@
 
         <div class="col-6 col-md-3">
             <div class="stat-card p-3 border-secondary border-opacity-25">
-                <div class="d-flex justify-content-between align-items-center text-muted small">
+                <div class="d-flex justify-content-between align-items-center text-light small">
                     <span class="fw-semibold">Inactive / Draft</span>
-                    <i class="fas fa-eye-slash"></i>
+                    <i class="fas fa-eye-slash text-warning"></i>
                 </div>
-                <div class="h3 fw-bold text-muted mt-2 mb-0">{{ number_format($stats['inactive']) }}</div>
+                <div class="h3 fw-bold text-light mt-2 mb-0">{{ number_format($stats['inactive']) }}</div>
                 <div class="text-xs text-muted mt-1">Hidden from public</div>
             </div>
         </div>
@@ -350,7 +384,7 @@
                         <td class="text-center">
                             <form action="{{ route('coachings.toggle-status', $coaching->id) }}" method="POST" class="d-inline">
                                 @csrf
-                                <button type="submit" class="btn btn-sm {{ $coaching->status ? 'btn-outline-success' : 'btn-outline-secondary' }} px-2 py-1 fw-bold rounded-pill" title="Click to toggle status">
+                                <button type="submit" class="btn btn-sm {{ $coaching->status ? 'btn-outline-success' : 'btn-status-inactive' }} px-2 py-1 fw-bold rounded-pill" title="Click to toggle status">
                                     <i class="fas {{ $coaching->status ? 'fa-check-circle' : 'fa-times-circle' }} me-1"></i>
                                     {{ $coaching->status ? 'Active' : 'Inactive' }}
                                 </button>
