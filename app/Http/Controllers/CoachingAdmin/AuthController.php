@@ -16,10 +16,9 @@ class AuthController extends Controller
 
         if (Auth::check()) {
             $user = Auth::user();
-            if ($user->isCoachingAdmin() || $user->isSuperAdmin()) {
+            if ($user->isCoachingAdmin() && !$user->isSuperAdmin()) {
                 return redirect()->route('coaching.dashboard');
             }
-            return redirect()->route('dashboard');
         }
 
         return view('coaching_admin.auth.login');
@@ -30,7 +29,7 @@ class AuthController extends Controller
         CoachingSetupService::ensureSchema();
 
         $request->validate([
-            'email'    => 'required|string',
+            'email'    => 'required|email',
             'password' => 'required|string|min:6',
         ]);
 
@@ -44,25 +43,52 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();
 
+            // Block Main Admin / Super Admin from coaching login
+            if ($user->isSuperAdmin()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withInput($request->only('email'))->with('error', 'Main Admin cannot login here. Only coaching institute email accounts can login to the Coaching Portal.');
+            }
+
+            // Must exclusively be a Coaching Admin
+            if (!$user->isCoachingAdmin()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withInput($request->only('email'))->with('error', 'Unauthorized! Only coaching institute email accounts can login to the Coaching Portal.');
+            }
+
             // Status check
             if ($user->status != 1) {
                 Auth::logout();
-                return back()->withInput()->with('error', 'Your coaching admin account has been deactivated. Please contact the main administrator.');
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withInput($request->only('email'))->with('error', 'Your coaching admin account has been deactivated. Please contact the main administrator.');
             }
 
-            // Must be coaching admin or super admin
-            if (!$user->isCoachingAdmin() && !$user->isSuperAdmin()) {
+            // Coaching existence & status check
+            if (!$user->coaching_id || !$user->coaching) {
                 Auth::logout();
-                return back()->withInput()->with('error', 'Unauthorized. This portal is strictly reserved for coaching institute administrators.');
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withInput($request->only('email'))->with('error', 'No coaching institute is linked to your account. Please contact the main administrator.');
+            }
+
+            if ($user->coaching->status == 0) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withInput($request->only('email'))->with('error', 'Your coaching institute is currently deactivated.');
             }
 
             $request->session()->regenerate();
-            $coachingName = $user->coaching ? $user->coaching->coaching_name : 'Coaching';
+            $coachingName = $user->coaching->coaching_name;
 
             return redirect()->route('coaching.dashboard')->with('success', "Welcome back! Logged in as {$coachingName} Administrator.");
         }
 
-        return back()->withInput()->with('error', 'Invalid email or password. Please verify your coaching credentials and try again.');
+        return back()->withInput($request->only('email'))->with('error', 'Invalid email or password. Please verify your coaching credentials and try again.');
     }
 
     public function logout(Request $request)

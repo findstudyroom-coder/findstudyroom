@@ -29,7 +29,10 @@ class LoginController extends BaseController
     public function create()
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            $user = Auth::user();
+            if (!$user->isCoachingAdmin() || $user->isSuperAdmin()) {
+                return redirect()->route('dashboard');
+            }
         }
 
         return view('admin.AUTH.login');
@@ -37,56 +40,65 @@ class LoginController extends BaseController
    
     public function signIn(Request $request)
     {
-    //   dd( $request);
+        $request->validate([
+            'email'    => 'required|email',
+            'password' => 'required|string',
+        ]);
 
         try {
-            $credentials = $request->only('email', 'password');
-           // dd( $credentials);
-           if (Auth::attempt($credentials)) {
-                  
-                    if (Auth::check() ) {
-                        $request->session()->regenerate();
-            
-                        // Retrieve user's profile information
-                        $profile = Admin::where('id', Auth::id())
-                            ->select('name', 'image')
-                            ->first();
-            
-                        $preName = "Admin";
-                        $preImage = 'default.png';
-            
-                        if ($profile) {
-                            $preName = $profile->name;
-                            if (!empty($profile->image) && Storage::disk('public')->exists($profile->image)) {
-                                $preImage = $profile->image;
-                            }
-                        }
-            
-                        // Store user's name and image in the session
-                        $request->session()->put('admin.name', $preName);
-                        $request->session()->put('admin.image', Storage::disk('public')->url($preImage));
+            $credentials = [
+                'email'    => trim($request->email),
+                'password' => $request->password,
+            ];
+            $remember = $request->has('remember') && \Illuminate\Support\Facades\Schema::hasColumn('admins', 'remember_token');
 
-                        $authUser = Auth::user();
-                        if ($authUser->isCoachingAdmin() && !$authUser->isSuperAdmin()) {
-                            return redirect()->route('coaching.dashboard')->withSuccess(__('Logged in to Coaching Portal'));
-                        }
-            
-                        return redirect()->route('dashboard')->withSuccess(__('Logged in successfully'));
-                    } else {
-                        // If the authenticated user is not an admin with role_id = 1, logout and return an error
-                        Auth::logout();
-                        return back()->withError(__('Something is wrong. Please try again.'));
-                    }
-                } else {
-                    // If authentication fails, redirect back with an error message
-                    return back()->withInput()->withError(__('Invalid credentials. Please try again.'));
+            if (Auth::attempt($credentials, $remember)) {
+                $authUser = Auth::user();
+
+                // Block Coaching Admin accounts from Main Admin login
+                if ($authUser->isCoachingAdmin() && !$authUser->isSuperAdmin()) {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                    return back()->withInput($request->only('email'))->with('error', 'Coaching institute accounts cannot login here. Only Main Admin can login here. Please use the Coaching Admin Portal.');
                 }
-            } catch (\Throwable $th) {
-                // Handle any unexpected errors
-                dd($th);
-                return back()->withWarning(__('Please try again.'));
+
+                // Status check
+                if (isset($authUser->status) && $authUser->status != 1) {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                    return back()->withInput($request->only('email'))->with('error', 'Your admin account has been deactivated.');
+                }
+
+                $request->session()->regenerate();
+
+                // Retrieve user's profile information
+                $profile = Admin::where('id', Auth::id())
+                    ->select('name', 'image')
+                    ->first();
+
+                $preName = "Admin";
+                $preImage = 'default.png';
+
+                if ($profile) {
+                    $preName = $profile->name;
+                    if (!empty($profile->image) && Storage::disk('public')->exists($profile->image)) {
+                        $preImage = $profile->image;
+                    }
+                }
+
+                // Store user's name and image in the session
+                $request->session()->put('admin.name', $preName);
+                $request->session()->put('admin.image', Storage::disk('public')->url($preImage));
+
+                return redirect()->route('dashboard')->withSuccess(__('Logged in successfully'));
             }
-        return back()->withInput()->withError(__('Invalid login credential please try again'));
+
+            return back()->withInput($request->only('email'))->with('error', __('Invalid credentials. Please try again.'));
+        } catch (\Throwable $th) {
+            return back()->withInput($request->only('email'))->with('error', __('Unable to login right now. Please try again.'));
+        }
     }
 
     public function signOut(Request $request)
