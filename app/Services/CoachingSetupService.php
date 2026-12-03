@@ -34,6 +34,27 @@ class CoachingSetupService
                 }
             }
 
+            // 1b. Add dynamic overview & trial columns to coachings table if missing
+            if (Schema::hasTable('coachings')) {
+                Schema::table('coachings', function (Blueprint $table) {
+                    if (!Schema::hasColumn('coachings', 'overview_title')) {
+                        $table->string('overview_title')->nullable()->after('short_description');
+                    }
+                    if (!Schema::hasColumn('coachings', 'overview_metrics')) {
+                        $table->text('overview_metrics')->nullable()->after('overview_title');
+                    }
+                    if (!Schema::hasColumn('coachings', 'trial_description')) {
+                        $table->string('trial_description', 500)->nullable()->after('demo_class_available');
+                    }
+                    if (!Schema::hasColumn('coachings', 'trial_capacity_percent')) {
+                        $table->unsignedTinyInteger('trial_capacity_percent')->nullable()->after('trial_description');
+                    }
+                    if (!Schema::hasColumn('coachings', 'trial_slots_note')) {
+                        $table->string('trial_slots_note')->nullable()->after('trial_capacity_percent');
+                    }
+                });
+            }
+
             // 2. Create coaching_leads table if missing
             if (!Schema::hasTable('coaching_leads')) {
                 Schema::create('coaching_leads', function (Blueprint $table) {

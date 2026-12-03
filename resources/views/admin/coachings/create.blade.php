@@ -170,6 +170,12 @@
                         <label class="form-label text-white small fw-bold">Detailed Overview &amp; Story</label>
                         <textarea name="description" rows="4" class="form-control bg-dark border-secondary text-white" placeholder="Describe facilities, training methodology, philosophy, and history...">{{ old('description') }}</textarea>
                     </div>
+
+                    @include('admin.coachings._overview_fields', [
+                        'coaching' => null,
+                        'inputClass' => 'form-control bg-dark border-secondary text-white',
+                        'labelClass' => 'form-label text-white small fw-bold',
+                    ])
                 </div>
             </div>
         </div>

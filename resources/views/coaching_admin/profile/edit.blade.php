@@ -98,6 +98,12 @@
                             <label class="form-label small text-secondary">Full Detailed Description &amp; Philosophy</label>
                             <textarea name="description" class="form-control form-control-dark" rows="6" placeholder="Describe your methodology, safety gear, belt hierarchy, training grounds...">{{ old('description', $coaching->description) }}</textarea>
                         </div>
+
+                        @include('admin.coachings._overview_fields', [
+                            'coaching' => $coaching,
+                            'inputClass' => 'form-control form-control-dark',
+                            'labelClass' => 'form-label small text-secondary',
+                        ])
                     </div>
                 </div>
             </div>

@@ -172,9 +172,22 @@
                 </div>
             </section>
 
-            <!-- 2. TWO-COLUMN: OVERVIEW & TRIAL BOOKING CARD (Exact Stitch 2-Column Grid) -->
+            <!-- 2. TWO-COLUMN: OVERVIEW & TRIAL BOOKING CARD (Dynamic) -->
+            @php
+                $overviewTitle = trim((string)($coaching?->overview_title ?? ''));
+                $overviewDesc = trim((string)($coaching?->description ?: ($coaching?->short_description ?? '')));
+                $overviewMetrics = \App\Models\Coaching::normalizeOverviewMetrics($coaching?->overview_metrics ?? []);
+                $hasOverviewContent = $overviewTitle !== '' || $overviewDesc !== '' || count($overviewMetrics) > 0;
+                $metricThemes = [
+                    ['box' => 'from-blue-50/80 to-blue-50/30 border-blue-100/90 hover:border-blue-300', 'val' => 'text-blue-600'],
+                    ['box' => 'from-teal-50/80 to-teal-50/30 border-teal-100/90 hover:border-teal-300', 'val' => 'text-teal-700'],
+                    ['box' => 'from-emerald-50/80 to-emerald-50/30 border-emerald-100/90 hover:border-emerald-300', 'val' => 'text-emerald-600'],
+                    ['box' => 'from-purple-50/80 to-purple-50/30 border-purple-100/90 hover:border-purple-300', 'val' => 'text-purple-600'],
+                ];
+            @endphp
             <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 
+                @if($hasOverviewContent)
                 <!-- LEFT 7 COLS: Institutional Overview -->
                 <div class="lg:col-span-7 space-y-6">
                     <div class="glass-panel rounded-3xl p-7 sm:p-9 space-y-6">
@@ -183,88 +196,97 @@
                             INSTITUTIONAL OVERVIEW
                         </div>
 
-                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                            Master Your Body, Calm Your Mind
-                        </h2>
+                        @if($overviewTitle !== '')
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                                {{ $overviewTitle }}
+                            </h2>
+                        @endif
 
-                        @if(isset($coaching) && ($coaching->description || $coaching->short_description))
+                        @if($overviewDesc !== '')
                             <div class="space-y-4 text-slate-600 text-sm leading-relaxed">
-                                @if($coaching->description)
-                                    <p class="border-l-2 border-blue-500 pl-4 text-slate-700 font-medium">
-                                        {!! nl2br(e($coaching->description)) !!}
-                                    </p>
-                                @elseif($coaching->short_description)
-                                    <p class="border-l-2 border-blue-500 pl-4 text-slate-700 font-medium">
-                                        {!! nl2br(e($coaching->short_description)) !!}
-                                    </p>
-                                @endif
+                                <p class="border-l-2 border-blue-500 pl-4 text-slate-700 font-medium">
+                                    {!! nl2br(e($overviewDesc)) !!}
+                                </p>
                             </div>
                         @endif
 
-                        <!-- 4 Metric Cards -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-6 border-t border-slate-100">
-                            <div class="p-4 bg-gradient-to-b from-blue-50/80 to-blue-50/30 rounded-2xl border border-blue-100/90 hover:border-blue-300 transition shadow-sm">
-                                <div class="text-2xl sm:text-3xl font-extrabold text-blue-600 font-display">15+</div>
-                                <div class="text-[10px] font-bold text-slate-800 uppercase tracking-wider mt-1">BLACK BELT INSTRUCTORS</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">Kodokan &amp; WKF Certified</div>
+                        @if(count($overviewMetrics) > 0)
+                            <!-- Dynamic Metric Cards -->
+                            <div class="grid grid-cols-2 sm:grid-cols-{{ min(4, max(2, count($overviewMetrics))) }} gap-3.5 pt-6 border-t border-slate-100">
+                                @foreach($overviewMetrics as $mIdx => $metric)
+                                    @php $mTheme = $metricThemes[$mIdx % count($metricThemes)]; @endphp
+                                    <div class="p-4 bg-gradient-to-b {{ $mTheme['box'] }} rounded-2xl border transition shadow-sm">
+                                        @if(!empty($metric['value']))
+                                            <div class="text-2xl sm:text-3xl font-extrabold {{ $mTheme['val'] }} font-display">{{ $metric['value'] }}</div>
+                                        @endif
+                                        @if(!empty($metric['label']))
+                                            <div class="text-[10px] font-bold text-slate-800 uppercase tracking-wider mt-1">{{ $metric['label'] }}</div>
+                                        @endif
+                                        @if(!empty($metric['subtitle']))
+                                            <div class="text-[11px] text-slate-500 mt-0.5">{{ $metric['subtitle'] }}</div>
+                                        @endif
+                                    </div>
+                                @endforeach
                             </div>
-
-                            <div class="p-4 bg-gradient-to-b from-teal-50/80 to-teal-50/30 rounded-2xl border border-teal-100/90 hover:border-teal-300 transition shadow-sm">
-                                <div class="text-2xl sm:text-3xl font-extrabold text-teal-700 font-display">800+</div>
-                                <div class="text-[10px] font-bold text-slate-800 uppercase tracking-wider mt-1">ACTIVE DISCIPLES</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">Scholars &amp; Competitors</div>
-                            </div>
-
-                            <div class="p-4 bg-gradient-to-b from-emerald-50/80 to-emerald-50/30 rounded-2xl border border-emerald-100/90 hover:border-emerald-300 transition shadow-sm">
-                                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 font-display">100%</div>
-                                <div class="text-[10px] font-bold text-slate-800 uppercase tracking-wider mt-1">CLIMATE CONTROLLED</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">Continuous HEPA Filtration</div>
-                            </div>
-
-                            <div class="p-4 bg-gradient-to-b from-purple-50/80 to-purple-50/30 rounded-2xl border border-purple-100/90 hover:border-purple-300 transition shadow-sm">
-                                <div class="text-2xl sm:text-3xl font-extrabold text-purple-600 font-display">Steam</div>
-                                <div class="text-[10px] font-bold text-slate-800 uppercase tracking-wider mt-1">RECOVERY THERMAL ZONE</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">Contrast Hydrotherapy</div>
-                            </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
+                @endif
 
-                <!-- RIGHT 5 COLS: Book a Free Trial Card (Luxury Widget) -->
-                <div id="trial" class="lg:col-span-5">
+                <!-- RIGHT 5 COLS: Book a Free Trial Card -->
+                <div id="trial" class="{{ $hasOverviewContent ? 'lg:col-span-5' : 'lg:col-span-6 lg:col-start-4' }}">
                     <div class="glass-panel rounded-3xl p-6 sm:p-8 border-2 border-blue-200/90 shadow-xl shadow-blue-500/10 space-y-5 relative">
                         
                         <div class="flex items-center justify-between text-xs pb-3 border-b border-slate-100">
                             <span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-600 flex items-center gap-1.5">
                                 <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                                COMPLIMENTARY SESSION
+                                {{ ($coaching?->demo_class_available ?? true) ? 'COMPLIMENTARY SESSION' : 'ADMISSION ENQUIRY' }}
                             </span>
-                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs shadow-sm">
-                                ₹0 Initial Due
-                            </span>
+                            @if($coaching?->demo_class_available ?? true)
+                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs shadow-sm">
+                                    ₹0 Initial Due
+                                </span>
+                            @elseif(!empty($coaching?->starting_fees))
+                                <span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-bold text-xs shadow-sm">
+                                    From ₹{{ number_format((float)$coaching->starting_fees) }}
+                                </span>
+                            @endif
                         </div>
 
                         <div>
-                            <h3 class="font-display text-2xl font-bold text-slate-900">Book a Free Trial</h3>
-                            <p class="text-xs text-slate-500 mt-1">
-                                Experience a full 60-minute session with zero financial commitment or cancellation fees.
-                            </p>
+                            <h3 class="font-display text-2xl font-bold text-slate-900">
+                                {{ ($coaching?->demo_class_available ?? true) ? 'Book a Free Trial' : 'Enquire Now' }}
+                            </h3>
+                            @if(!empty($coaching?->trial_description))
+                                <p class="text-xs text-slate-500 mt-1">
+                                    {{ $coaching->trial_description }}
+                                </p>
+                            @endif
                         </div>
 
-                        <!-- Capacity meter -->
-                        <div class="space-y-2 bg-slate-50/90 p-4 rounded-2xl border border-slate-200/80 text-xs">
-                            <div class="flex justify-between items-center text-[11px]">
-                                <span class="text-slate-600 font-semibold">Capacity for this week:</span>
-                                <span class="text-blue-700 font-bold">85% Reserved</span>
+                        @if(!is_null($coaching?->trial_capacity_percent) || !empty($coaching?->trial_slots_note))
+                            <!-- Dynamic Capacity meter -->
+                            @php
+                                $capPercent = is_null($coaching?->trial_capacity_percent) ? null : max(0, min(100, (int)$coaching->trial_capacity_percent));
+                            @endphp
+                            <div class="space-y-2 bg-slate-50/90 p-4 rounded-2xl border border-slate-200/80 text-xs">
+                                @if(!is_null($capPercent))
+                                    <div class="flex justify-between items-center text-[11px]">
+                                        <span class="text-slate-600 font-semibold">Capacity for this week:</span>
+                                        <span class="text-blue-700 font-bold">{{ $capPercent }}% Reserved</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                        <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-500 h-full rounded-full" style="width: {{ $capPercent }}%;"></div>
+                                    </div>
+                                @endif
+                                @if(!empty($coaching?->trial_slots_note))
+                                    <div class="flex items-center justify-between text-[10px] text-slate-500">
+                                        <span>⚡ {{ $coaching->trial_slots_note }}</span>
+                                        <span class="text-emerald-600 font-bold">Instant Allocation</span>
+                                    </div>
+                                @endif
                             </div>
-                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                                <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-500 h-full rounded-full w-[85%]"></div>
-                            </div>
-                            <div class="flex items-center justify-between text-[10px] text-slate-500">
-                                <span>⚡ Only 3 trial slots left for this batch</span>
-                                <span class="text-emerald-600 font-bold">Instant Allocation</span>
-                            </div>
-                        </div>
+                        @endif
 
                         @php
                             if (!isset($commandoClasses)) {
@@ -461,9 +483,9 @@
                 @endphp
                 <div class="glass-panel rounded-3xl overflow-hidden flex flex-col justify-between group">
                     <div>
-                        <div class="h-44 bg-gradient-to-tr {{ $theme['gradient'] }} border-b border-slate-100 relative p-4 flex items-center justify-center overflow-hidden">
-                            <img src="{{ $inst->image_url }}" alt="{{ $inst->name }} - Instructor" title="{{ $inst->name }}" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=400&q=80';">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent"></div>
+                        <div class="h-64 sm:h-72 bg-gradient-to-tr {{ $theme['gradient'] }} border-b border-slate-100 relative p-4 flex items-center justify-center overflow-hidden">
+                            <img src="{{ $inst->image_url }}" alt="{{ $inst->name }} - Instructor" title="{{ $inst->name }}" class="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition duration-500" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=400&q=80';">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
                             @if($inst->rank_badge)
                                 <span class="absolute top-3 right-3 px-3 py-1 rounded-full {{ $theme['rank_badge'] }} font-mono text-[10px] font-extrabold uppercase shadow-md">
                                     {{ $inst->rank_badge }}

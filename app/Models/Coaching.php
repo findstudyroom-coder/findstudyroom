@@ -17,6 +17,8 @@ class Coaching extends Model
         'class_level' => 'array',
         'subjects' => 'array',
         'faculty_names' => 'array',
+        'overview_metrics' => 'array',
+        'trial_capacity_percent' => 'integer',
         'scholarship_available' => 'boolean',
         'morning_batch' => 'boolean',
         'afternoon_batch' => 'boolean',
@@ -25,6 +27,36 @@ class Coaching extends Model
         'demo_class_available' => 'boolean',
         'status' => 'boolean',
     ];
+
+    /**
+     * Clean and filter submitted overview metric cards so only populated items are saved.
+     */
+    public static function normalizeOverviewMetrics($metrics): array
+    {
+        if (!is_array($metrics)) {
+            return [];
+        }
+
+        $clean = [];
+        foreach ($metrics as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $value = trim((string)($item['value'] ?? ''));
+            $label = trim((string)($item['label'] ?? ''));
+            $subtitle = trim((string)($item['subtitle'] ?? ''));
+
+            if ($value !== '' || $label !== '' || $subtitle !== '') {
+                $clean[] = [
+                    'value'    => $value,
+                    'label'    => $label,
+                    'subtitle' => $subtitle,
+                ];
+            }
+        }
+
+        return array_values($clean);
+    }
 
     public function scopeActive($query)
     {

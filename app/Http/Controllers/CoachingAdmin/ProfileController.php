@@ -31,6 +31,7 @@ class ProfileController extends Controller
 
     public function update(Request $request)
     {
+        \App\Services\CoachingSetupService::ensureSchema();
         $coaching = $this->getCoaching($request);
 
         $validated = $request->validate([
@@ -38,7 +39,15 @@ class ProfileController extends Controller
             'coaching_type'       => 'nullable|string|max:100',
             'established_year'    => 'nullable|integer|min:1800|max:2100',
             'short_description'   => 'nullable|string|max:500',
+            'overview_title'      => 'nullable|string|max:255',
+            'overview_metrics'    => 'nullable|array',
+            'overview_metrics.*.value'    => 'nullable|string|max:100',
+            'overview_metrics.*.label'    => 'nullable|string|max:150',
+            'overview_metrics.*.subtitle' => 'nullable|string|max:150',
             'description'         => 'nullable|string',
+            'trial_description'   => 'nullable|string|max:500',
+            'trial_capacity_percent' => 'nullable|integer|min:0|max:100',
+            'trial_slots_note'    => 'nullable|string|max:255',
             'contact_person'      => 'nullable|string|max:255',
             'mobile_number'       => 'nullable|string|max:25',
             'whatsapp_number'     => 'nullable|string|max:25',
@@ -119,6 +128,10 @@ class ProfileController extends Controller
         $validated['class_level']     = $this->parseArrayInput($request->input('class_level'));
         $validated['subjects']        = $this->parseArrayInput($request->input('subjects'));
         $validated['faculty_names']   = $this->parseArrayInput($request->input('faculty_names'));
+
+        if ($request->has('overview_metrics')) {
+            $validated['overview_metrics'] = Coaching::normalizeOverviewMetrics($request->input('overview_metrics'));
+        }
 
         $coaching->update($validated);
 

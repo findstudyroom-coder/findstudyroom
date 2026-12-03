@@ -208,6 +208,12 @@
                         <label class="form-label text-white small fw-bold">Detailed Overview &amp; Story</label>
                         <textarea name="description" rows="4" class="form-control bg-dark border-secondary text-white" placeholder="Describe facilities, training methodology, philosophy, and history...">{{ old('description', $coaching->description) }}</textarea>
                     </div>
+
+                    @include('admin.coachings._overview_fields', [
+                        'coaching' => $coaching,
+                        'inputClass' => 'form-control bg-dark border-secondary text-white',
+                        'labelClass' => 'form-label text-white small fw-bold',
+                    ])
                 </div>
             </div>
         </div>
@@ -247,7 +253,7 @@
                         @if(is_array($coaching->gallery_images) && count($coaching->gallery_images) > 0)
                             <div class="d-flex flex-wrap gap-1.5 mt-2">
                                 @foreach($coaching->gallery_images as $gImg)
-                                    <img src="{{ asset($gImg) }}" class="gallery-thumb" alt="Gallery Photo" onerror="this.style.display='none'">
+                                    <img src="{{ \App\Services\ImageService::resolveUrl($gImg) }}" class="gallery-thumb" alt="Gallery Photo" onerror="this.style.display='none'">
                                 @endforeach
                             </div>
                         @endif
