@@ -126,6 +126,7 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
                 'btn_link' => $b->link_url,
                 'raw_btn_link' => trim((string)$b->btn_link),
                 'bg_img' => $b->image_url,
+                'mobile_bg_img' => $b->mobile_image_url,
             ];
         })->toArray();
     } else {
@@ -175,49 +176,61 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
 @endphp
 
 <!-- HERO SECTION WITH DYNAMIC BANNER (Compact & No Slider Signs) -->
-<section class="relative bg-[#071322] overflow-hidden lg:min-h-[440px] lg:flex lg:items-center">
-  <!-- Dynamic Clickable Background Slider (Separated on Mobile above Filter, Full-Bleed on Desktop) -->
-  <div class="relative w-full h-[210px] sm:h-[270px] overflow-hidden lg:overflow-visible lg:h-full lg:absolute lg:inset-0 z-10">
+<section class="relative bg-[#071322] overflow-hidden md:min-h-[250px] lg:min-h-[440px] md:flex md:items-center">
+  <!-- Dynamic Clickable Background Slider (Separated & Proportional on Mobile, Full-Bleed on Tablet & Desktop) -->
+  <div class="relative w-full overflow-hidden md:overflow-visible md:h-full md:absolute md:inset-0 z-10 bg-[#071322]">
     @foreach($bannerSlides as $index => $slide)
       @php
           $bgHasHeadline = trim((string)($slide['title_pre'] ?? '')) !== ''
               || trim((string)($slide['highlight'] ?? '')) !== ''
               || trim((string)($slide['title_post'] ?? '')) !== '';
           $bgHasLink = !empty(trim((string)($slide['raw_btn_link'] ?? $slide['btn_link'] ?? '')));
+          $desktopImg = $slide['bg_img'];
+          $mobileImg = $slide['mobile_bg_img'] ?? $slide['bg_img'];
+          $bannerAlt = trim((string)($slide['highlight'] ?? '')) ?: 'Findstudyroom Banner';
+          $posClasses = $index == 0
+              ? 'relative md:absolute md:inset-0 opacity-100 z-10 ' . ($bgHasLink ? 'pointer-events-auto' : 'pointer-events-none')
+              : 'absolute inset-0 md:absolute md:inset-0 opacity-0 pointer-events-none z-0';
       @endphp
       @if($bgHasLink)
         <a href="{{ $slide['btn_link'] }}"
            data-has-link="1"
-           aria-label="{{ trim((string)($slide['highlight'] ?? '')) ?: 'Explore Banner' }}"
-           class="hero-bg-slide block absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out cursor-pointer {{ $index == 0 ? 'opacity-100 pointer-events-auto z-10' : 'opacity-0 pointer-events-none z-0' }}"
-           style="background-image: url('{{ $slide['bg_img'] }}');">
+           aria-label="{{ $bannerAlt }}"
+           class="hero-bg-slide block w-full overflow-hidden transition-opacity duration-1000 ease-in-out cursor-pointer {{ $posClasses }}">
+          <picture class="block w-full md:h-full">
+            <source media="(min-width: 768px)" srcset="{{ $desktopImg }}">
+            <img src="{{ $mobileImg }}" alt="{{ $bannerAlt }}" class="block w-full h-auto max-h-[380px] md:max-h-none md:h-full object-contain md:object-cover md:object-left lg:object-center">
+          </picture>
           @if($bgHasHeadline)
-            <div class="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 pointer-events-none"></div>
+            <div class="hidden md:block absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 pointer-events-none"></div>
           @endif
         </a>
       @else
         <div data-has-link="0"
-             class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out pointer-events-none {{ $index == 0 ? 'opacity-100 z-10' : 'opacity-0 z-0' }}"
-             style="background-image: url('{{ $slide['bg_img'] }}');">
+             class="hero-bg-slide w-full overflow-hidden transition-opacity duration-1000 ease-in-out {{ $posClasses }}">
+          <picture class="block w-full md:h-full">
+            <source media="(min-width: 768px)" srcset="{{ $desktopImg }}">
+            <img src="{{ $mobileImg }}" alt="{{ $bannerAlt }}" class="block w-full h-auto max-h-[380px] md:max-h-none md:h-full object-contain md:object-cover md:object-left lg:object-center">
+          </picture>
           @if($bgHasHeadline)
-            <div class="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 pointer-events-none"></div>
+            <div class="hidden md:block absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 pointer-events-none"></div>
           @endif
         </div>
       @endif
     @endforeach
   </div>
 
-  <!-- Ambient Glow Effects (Desktop) -->
-  <div class="hidden lg:block absolute -top-28 -left-28 w-96 h-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none z-10"></div>
-  <div class="hidden lg:block absolute -bottom-28 right-1/4 w-96 h-96 bg-yellow-400/10 rounded-full blur-3xl pointer-events-none z-10"></div>
+  <!-- Ambient Glow Effects (Tablet & Desktop) -->
+  <div class="hidden md:block absolute -top-28 -left-28 w-96 h-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none z-10"></div>
+  <div class="hidden md:block absolute -bottom-28 right-1/4 w-96 h-96 bg-yellow-400/10 rounded-full blur-3xl pointer-events-none z-10"></div>
   
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 lg:py-10 relative z-20 pointer-events-none w-full flex flex-col lg:flex-row items-center justify-between gap-0 lg:gap-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 md:py-4 lg:py-10 relative z-20 pointer-events-none w-full flex flex-col md:flex-row items-center justify-between gap-0 md:gap-4 lg:gap-10">
     
     <!-- Left Content: Dynamic Auto-Sliding Banner -->
-    <div class="w-full lg:w-1/2 text-left relative flex flex-col justify-center pointer-events-none" id="heroBannerWrapper">
+    <div class="w-full md:w-[56%] lg:w-1/2 text-left relative flex flex-col justify-center pointer-events-none" id="heroBannerWrapper">
       
       <!-- Slide Track -->
-      <div class="relative w-full overflow-hidden lg:overflow-visible min-h-0 lg:min-h-[190px] pointer-events-none">
+      <div class="relative w-full overflow-hidden md:overflow-visible min-h-0 md:min-h-[150px] lg:min-h-[190px] pointer-events-none">
         @foreach($bannerSlides as $idx => $slide)
           @php
               $hasTag = !empty(trim((string)($slide['tag'] ?? '')));
@@ -230,10 +243,10 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
           <div class="hero-text-slide pointer-events-none transition-all duration-500 ease-out {{ $idx === 0 ? 'opacity-100 translate-x-0 relative z-10' : 'opacity-0 translate-x-6 absolute inset-0 z-0' }}" data-slide="{{ $idx }}">
             
             @if($hasHeadline)
-              <div class="pb-4 lg:pb-0">
+              <div class="pb-4 md:pb-0">
                 @if($hasTag)
                   <!-- Pill Tag -->
-                  <div class="mb-2 lg:mb-3">
+                  <div class="mb-2 md:mb-2 lg:mb-3">
                     <span class="border {{ $slide['tag_border'] }} uppercase tracking-wider text-[11px] font-extrabold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-sm">
                       <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-ping"></span>
                       {{ $slide['tag'] }}
@@ -242,7 +255,7 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
                 @endif
 
                 <!-- Title with Optional Signature Yellow Highlight -->
-                <h1 class="font-display text-2xl sm:text-3xl lg:text-[44px] font-extrabold text-white mb-3 lg:mb-5 leading-tight tracking-tight">
+                <h1 class="font-display text-2xl sm:text-3xl md:text-2xl lg:text-[44px] font-extrabold text-white mb-3 md:mb-3 lg:mb-5 leading-tight tracking-tight">
                   {{ $slide['title_pre'] }}@if($hasHighlight)<span class="bg-[#fef08a] text-slate-900 px-2.5 py-0.5 rounded-lg inline-block my-0.5 font-black shadow-sm">{{ $slide['highlight'] }}</span>@endif{{ $slide['title_post'] }}
                 </h1>
                 
@@ -267,20 +280,20 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
     </div>
 
     <!-- Right Content (Search Box - Compact & Aligned) -->
-    <div class="w-full lg:w-1/2 relative pointer-events-auto">
+    <div class="w-full md:w-[44%] lg:w-1/2 relative pointer-events-auto">
       
-      <div class="w-full max-w-md mx-auto lg:mx-0 lg:ml-auto animate-slide-up stagger-3 bg-white rounded-2xl p-5 sm:p-6 shadow-2xl">
+      <div class="w-full max-w-md md:max-w-[300px] lg:max-w-md mx-auto md:mx-0 md:ml-auto animate-slide-up stagger-3 bg-white rounded-2xl p-5 md:p-3.5 lg:p-6 shadow-2xl">
         
-        <h1 class="text-lg lg:text-xl font-bold text-gray-900 mb-4">Find The Right Study Space</h1>
+        <h1 class="text-lg md:text-base lg:text-xl font-bold text-gray-900 mb-4 md:mb-2 lg:mb-4">Find The Right Study Space</h1>
 
         <!-- Tabs -->
-        <div class="flex items-center gap-6 border-b border-gray-100 mb-4" id="searchTabs">
-            <button type="button" data-tab="tab-type" class="search-tab-btn pb-2.5 text-teal-600 font-bold border-b-2 border-teal-600 text-[12px] uppercase tracking-wide">TYPE</button>
-            <button type="button" data-tab="tab-location" class="search-tab-btn pb-2.5 text-gray-400 font-semibold hover:text-gray-600 transition text-[12px] uppercase tracking-wide">LOCATION</button>
-            <button type="button" data-tab="tab-budget" class="search-tab-btn pb-2.5 text-gray-400 font-semibold hover:text-gray-600 transition text-[12px] uppercase tracking-wide">BUDGET</button>
+        <div class="flex items-center gap-6 md:gap-4 lg:gap-6 border-b border-gray-100 mb-4 md:mb-2.5 lg:mb-4" id="searchTabs">
+            <button type="button" data-tab="tab-type" class="search-tab-btn pb-2.5 md:pb-1.5 lg:pb-2.5 text-teal-600 font-bold border-b-2 border-teal-600 text-[12px] uppercase tracking-wide">TYPE</button>
+            <button type="button" data-tab="tab-location" class="search-tab-btn pb-2.5 md:pb-1.5 lg:pb-2.5 text-gray-400 font-semibold hover:text-gray-600 transition text-[12px] uppercase tracking-wide">LOCATION</button>
+            <button type="button" data-tab="tab-budget" class="search-tab-btn pb-2.5 md:pb-1.5 lg:pb-2.5 text-gray-400 font-semibold hover:text-gray-600 transition text-[12px] uppercase tracking-wide">BUDGET</button>
         </div>
 
-        <form action="{{ route('search') }}" method="GET" class="flex flex-col gap-3.5" id="searchHeroForm">
+        <form action="{{ route('search') }}" method="GET" class="flex flex-col gap-3.5 md:gap-2.5 lg:gap-3.5" id="searchHeroForm">
           
           <input type="hidden" name="type" id="hiddenType">
           
@@ -334,12 +347,12 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
              </div>
           </div>
 
-          <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-lg py-3 font-bold text-sm transition-colors shadow mt-1">
+          <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-lg py-3 md:py-2 lg:py-3 font-bold text-sm transition-colors shadow mt-1">
             Search
           </button>
         </form>
 
-        <div class="mt-4 text-center">
+        <div class="mt-4 md:mt-2.5 lg:mt-4 text-center">
             <a href="{{ route('libraries.all') }}" class="text-teal-600 font-bold text-xs hover:underline inline-flex items-center gap-1">
                 Find All Libraries <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </a>
@@ -354,7 +367,7 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
 <!-- 4 CATEGORY PILLS BAR (From Design) -->
 <section class="bg-[#071322] pb-8 pt-0">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       
       <!-- 1. Libraries -->
       <a href="{{ route('libraries.all') }}" class="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#1e293b] hover:bg-[#334155] border border-white/10 transition-all shadow">
@@ -440,16 +453,16 @@ document.addEventListener('DOMContentLoaded', function() {
         bgSlides.forEach((bg, idx) => {
             const hasLink = bg.dataset.hasLink === '1';
             if (idx === currentSlide) {
-                bg.classList.remove('opacity-0', 'z-0', 'pointer-events-none');
-                bg.classList.add('opacity-100', 'z-10');
+                bg.classList.remove('absolute', 'inset-0', 'opacity-0', 'z-0', 'pointer-events-none');
+                bg.classList.add('relative', 'md:absolute', 'md:inset-0', 'opacity-100', 'z-10');
                 if (hasLink) {
                     bg.classList.add('pointer-events-auto');
                 } else {
                     bg.classList.add('pointer-events-none');
                 }
             } else {
-                bg.classList.remove('opacity-100', 'z-10', 'pointer-events-auto');
-                bg.classList.add('opacity-0', 'z-0', 'pointer-events-none');
+                bg.classList.remove('relative', 'opacity-100', 'z-10', 'pointer-events-auto');
+                bg.classList.add('absolute', 'inset-0', 'md:absolute', 'md:inset-0', 'opacity-0', 'z-0', 'pointer-events-none');
             }
         });
     }

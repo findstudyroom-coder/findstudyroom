@@ -51,16 +51,74 @@ class HomeBannerController extends Controller
     }
 
     /**
-     * Ensure nullable text columns in home_banners on older deployments
+     * Ensure nullable text columns & mobile image column exist in home_banners
      */
     protected function ensureNullableColumns(): void
     {
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('home_banners')) {
                 \Illuminate\Support\Facades\DB::statement('ALTER TABLE `home_banners` MODIFY `highlight` VARCHAR(255) NULL, MODIFY `btn_text` VARCHAR(255) NULL, MODIFY `btn_link` VARCHAR(255) NULL');
+
+                if (!\Illuminate\Support\Facades\Schema::hasColumn('home_banners', 'mobile_bg_img')) {
+                    \Illuminate\Support\Facades\DB::statement('ALTER TABLE `home_banners` ADD COLUMN `mobile_bg_img` VARCHAR(255) NULL AFTER `bg_img`');
+                }
             }
         } catch (\Throwable $e) {
-            // Ignore if DB driver doesn't support MODIFY or already nullable
+            // Ignore if DB driver doesn't support ALTER/MODIFY or already applied
+        }
+    }
+
+    /**
+     * Validate banner fields for create and update requests
+     */
+    protected function validateBanner(Request $request): array
+    {
+        return $request->validate([
+            'tag'                  => 'nullable|string|max:100',
+            'tag_border'           => 'nullable|string|max:255',
+            'title_pre'            => 'nullable|string|max:100',
+            'highlight'            => 'nullable|string|max:150',
+            'title_post'           => 'nullable|string|max:100',
+            'btn_text'             => 'nullable|string|max:100',
+            'btn_link'             => 'nullable|string|max:255',
+            'bg_img'               => 'nullable|string',
+            'bg_image_file'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'mobile_bg_img'        => 'nullable|string',
+            'mobile_bg_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'order_no'             => 'nullable|integer',
+            'status'               => 'nullable|boolean',
+        ]);
+    }
+
+    /**
+     * Handle banner image upload (desktop or mobile) and replace old local asset if needed
+     */
+    protected function uploadBannerImage(Request $request, string $fileField, string $prefix, ?string $existingPath = null): ?string
+    {
+        if (!$request->hasFile($fileField)) {
+            return null;
+        }
+
+        $file = $request->file($fileField);
+        $filename = time() . '_' . $prefix . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
+        $destination = public_path('uploads/banners');
+        if (!file_exists($destination)) {
+            mkdir($destination, 0777, true);
+        }
+        $file->move($destination, $filename);
+
+        $this->deleteLocalImage($existingPath);
+
+        return 'uploads/banners/' . $filename;
+    }
+
+    /**
+     * Delete a locally stored banner file safely
+     */
+    protected function deleteLocalImage(?string $path): void
+    {
+        if ($path && !str_starts_with($path, 'http') && file_exists(public_path($path))) {
+            @unlink(public_path($path));
         }
     }
 
@@ -71,35 +129,18 @@ class HomeBannerController extends Controller
     {
         $this->ensureNullableColumns();
 
-        $validated = $request->validate([
-            'tag'           => 'nullable|string|max:100',
-            'tag_border'    => 'nullable|string|max:255',
-            'title_pre'     => 'nullable|string|max:100',
-            'highlight'     => 'nullable|string|max:150',
-            'title_post'    => 'nullable|string|max:100',
-            'btn_text'      => 'nullable|string|max:100',
-            'btn_link'      => 'nullable|string|max:255',
-            'bg_img'        => 'nullable|string',
-            'bg_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
-            'order_no'      => 'nullable|integer',
-            'status'        => 'nullable|boolean',
-        ]);
-
+        $validated = $this->validateBanner($request);
         $validated['status'] = $request->has('status') ? 1 : 0;
         $validated['order_no'] = $request->filled('order_no') ? (int)$request->order_no : (HomeBanner::max('order_no') + 1);
 
-        if ($request->hasFile('bg_image_file')) {
-            $file = $request->file('bg_image_file');
-            $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
-            $destination = public_path('uploads/banners');
-            if (!file_exists($destination)) {
-                mkdir($destination, 0777, true);
-            }
-            $file->move($destination, $filename);
-            $validated['bg_img'] = 'uploads/banners/' . $filename;
+        if ($desktopPath = $this->uploadBannerImage($request, 'bg_image_file', 'desktop')) {
+            $validated['bg_img'] = $desktopPath;
+        }
+        if ($mobilePath = $this->uploadBannerImage($request, 'mobile_bg_image_file', 'mobile')) {
+            $validated['mobile_bg_img'] = $mobilePath;
         }
 
-        unset($validated['bg_image_file']);
+        unset($validated['bg_image_file'], $validated['mobile_bg_image_file']);
 
         HomeBanner::create($validated);
 
@@ -124,41 +165,18 @@ class HomeBannerController extends Controller
 
         $banner = HomeBanner::findOrFail($id);
 
-        $validated = $request->validate([
-            'tag'           => 'nullable|string|max:100',
-            'tag_border'    => 'nullable|string|max:255',
-            'title_pre'     => 'nullable|string|max:100',
-            'highlight'     => 'nullable|string|max:150',
-            'title_post'    => 'nullable|string|max:100',
-            'btn_text'      => 'nullable|string|max:100',
-            'btn_link'      => 'nullable|string|max:255',
-            'bg_img'        => 'nullable|string',
-            'bg_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
-            'order_no'      => 'nullable|integer',
-            'status'        => 'nullable|boolean',
-        ]);
-
+        $validated = $this->validateBanner($request);
         $validated['status'] = $request->has('status') ? 1 : 0;
         $validated['order_no'] = $request->filled('order_no') ? (int)$request->order_no : 0;
 
-        if ($request->hasFile('bg_image_file')) {
-            $file = $request->file('bg_image_file');
-            $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());
-            $destination = public_path('uploads/banners');
-            if (!file_exists($destination)) {
-                mkdir($destination, 0777, true);
-            }
-            $file->move($destination, $filename);
-
-            // Delete old file if existed locally
-            if ($banner->bg_img && !str_starts_with($banner->bg_img, 'http') && file_exists(public_path($banner->bg_img))) {
-                @unlink(public_path($banner->bg_img));
-            }
-
-            $validated['bg_img'] = 'uploads/banners/' . $filename;
+        if ($desktopPath = $this->uploadBannerImage($request, 'bg_image_file', 'desktop', $banner->bg_img)) {
+            $validated['bg_img'] = $desktopPath;
+        }
+        if ($mobilePath = $this->uploadBannerImage($request, 'mobile_bg_image_file', 'mobile', $banner->mobile_bg_img)) {
+            $validated['mobile_bg_img'] = $mobilePath;
         }
 
-        unset($validated['bg_image_file']);
+        unset($validated['bg_image_file'], $validated['mobile_bg_image_file']);
 
         $banner->update($validated);
 
@@ -172,9 +190,8 @@ class HomeBannerController extends Controller
     {
         $banner = HomeBanner::findOrFail($id);
 
-        if ($banner->bg_img && !str_starts_with($banner->bg_img, 'http') && file_exists(public_path($banner->bg_img))) {
-            @unlink(public_path($banner->bg_img));
-        }
+        $this->deleteLocalImage($banner->bg_img);
+        $this->deleteLocalImage($banner->mobile_bg_img);
 
         $banner->delete();
 

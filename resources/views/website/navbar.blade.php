@@ -1,30 +1,30 @@
 <nav class="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-md z-50 border-b border-border">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="relative flex items-center justify-between h-16">
-      <div class="flex items-center gap-2">
-        <a href="{{ url('/') }}" class="flex items-center">
+    <div class="relative flex items-center justify-between gap-4 h-16">
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="{{ url('/') }}" class="flex items-center shrink-0">
           @include('partials.brand-logo', [
               'variant' => 'light',
-              'svgClass' => 'h-9 sm:h-11 w-auto',
+              'svgClass' => 'h-8 sm:h-9 lg:h-11 w-auto',
               'svgStyle' => '',
           ])
         </a>
+      </div>
 
-        <!-- Desktop Nav -->
-        <div class="hidden md:flex items-center gap-8 absolute left-0 right-0 justify-center pointer-events-none">
-          <div class="pointer-events-auto flex items-center gap-8">
-            <a href="{{ url('/') }}" class="nav-link text-sm font-medium {{ request()->is('/') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Home</a>
-            <a href="{{ route('libraries.all') }}" class="nav-link text-sm font-medium {{ request()->routeIs('libraries.*') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Library</a>
-            <a href="{{ route('sports-hobby') }}" class="nav-link text-sm font-medium {{ request()->routeIs('sports-hobby') || request()->routeIs('coaching.*') || request()->routeIs('the-movement') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Sports &amp; Hobby</a>
-            <a href="{{ route('blogs.index') }}" class="nav-link text-sm font-medium {{ request()->routeIs('blogs.*') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Blogs</a>
-            <a href="{{ route('contact.us') }}" class="nav-link text-sm font-medium {{ request()->routeIs('contact.us') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Contact Us</a>
-          </div>
+      <!-- Desktop & Tablet Nav -->
+      <div class="hidden md:flex items-center lg:absolute lg:left-0 lg:right-0 justify-center pointer-events-none">
+        <div class="pointer-events-auto flex items-center md:gap-4 lg:gap-8 whitespace-nowrap">
+          <a href="{{ url('/') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->is('/') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Home</a>
+          <a href="{{ route('libraries.all') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->routeIs('libraries.*') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Library</a>
+          <a href="{{ route('sports-hobby') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->routeIs('sports-hobby') || request()->routeIs('coaching.*') || request()->routeIs('the-movement') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Sports &amp; Hobby</a>
+          <a href="{{ route('blogs.index') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->routeIs('blogs.*') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Blogs</a>
+          <a href="{{ route('contact.us') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->routeIs('contact.us') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Contact Us</a>
         </div>
       </div>
 
-      <div class="flex items-center gap-3 ml-auto">
+      <div class="flex items-center gap-3 shrink-0">
         <div class="hidden md:flex items-center">
-          <a href="{{ route('offer') }}" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition-all transform hover:-translate-y-0.5">
+          <a href="{{ route('offer') }}" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition-all transform hover:-translate-y-0.5 whitespace-nowrap">
             <span>List Library</span>
             <!-- <span class="bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">₹299</span>
          -->

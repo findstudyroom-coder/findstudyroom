@@ -20,6 +20,7 @@ class HomeBanner extends Model
         'btn_text',
         'btn_link',
         'bg_img',
+        'mobile_bg_img',
         'order_no',
         'status',
     ];
@@ -36,6 +37,21 @@ class HomeBanner extends Model
     {
         return \App\Services\ImageService::resolveUrl(
             $this->bg_img,
+            'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2000&auto=format&fit=crop'
+        );
+    }
+
+    /**
+     * Get properly formatted mobile background image URL (falls back to desktop image)
+     */
+    public function getMobileImageUrlAttribute(): string
+    {
+        $source = !empty(trim((string) $this->mobile_bg_img))
+            ? $this->mobile_bg_img
+            : $this->bg_img;
+
+        return \App\Services\ImageService::resolveUrl(
+            $source,
             'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2000&auto=format&fit=crop'
         );
     }
