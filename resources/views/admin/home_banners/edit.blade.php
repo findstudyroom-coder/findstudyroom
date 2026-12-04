@@ -1,7 +1,7 @@
 @extends('admin.master')
 
 @section('content')
-<div class="container-fluid py-4" style="max-width: 900px;">
+<div class="container-fluid py-4" data-bs-theme="dark" style="max-width: 900px;">
 
     <!-- Header & Back Button -->
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -99,30 +99,55 @@
                 </div>
             </div>
 
-            <!-- 4. Background Image -->
+            <!-- 4. Background Image (Desktop & Mobile) -->
             <div class="row g-3 mb-4 pb-3 border-bottom border-secondary">
-                <div class="col-12"><strong class="text-warning small text-uppercase">4. Background Image</strong></div>
+                <div class="col-12">
+                    <strong class="text-warning small text-uppercase">4. Banner Images (Desktop &amp; Mobile)</strong>
+                    <div class="small text-secondary mt-0.5">Upload a separate mobile image so wide desktop banners never clip on small screens.</div>
+                </div>
 
                 @if($banner->bg_img)
-                <div class="col-12">
+                <div class="col-md-6">
                     <div class="p-2.5 rounded-3 border border-secondary d-flex align-items-center gap-3" style="background: rgba(255, 255, 255, 0.03);">
-                        <img src="{{ $banner->image_url }}" alt="Current Background" style="width: 100px; height: 55px; object-fit: cover; border-radius: 6px;">
-                        <div>
-                            <div class="text-white small fw-bold">Current Background Image</div>
-                            <div class="text-secondary font-monospace" style="font-size: 11px; word-break: break-all;">{{ $banner->bg_img }}</div>
+                        <img src="{{ $banner->image_url }}" alt="Current Desktop Background" style="width: 90px; height: 52px; object-fit: cover; border-radius: 6px;">
+                        <div class="overflow-hidden">
+                            <div class="text-white small fw-bold">Current Desktop Image</div>
+                            <div class="text-secondary font-monospace text-truncate" style="font-size: 11px;">{{ $banner->bg_img }}</div>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+                @if($banner->mobile_bg_img)
+                <div class="col-md-6">
+                    <div class="p-2.5 rounded-3 border border-info border-opacity-50 d-flex align-items-center gap-3" style="background: rgba(14, 165, 233, 0.06);">
+                        <img src="{{ $banner->mobile_image_url }}" alt="Current Mobile Background" style="width: 90px; height: 52px; object-fit: cover; border-radius: 6px;">
+                        <div class="overflow-hidden">
+                            <div class="text-info small fw-bold"><i class="fas fa-mobile-alt me-1"></i> Current Mobile Image</div>
+                            <div class="text-secondary font-monospace text-truncate" style="font-size: 11px;">{{ $banner->mobile_bg_img }}</div>
                         </div>
                     </div>
                 </div>
                 @endif
 
                 <div class="col-md-6">
-                    <label class="form-label small text-muted">Upload New Image File (Replaces current)</label>
+                    <label class="form-label small text-muted">Upload New Desktop Image (Replaces current)</label>
                     <input type="file" name="bg_image_file" class="form-control bg-dark border-secondary text-white" accept="image/*">
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label small text-muted">OR External Image URL</label>
+                    <label class="form-label small text-muted">OR Desktop External Image URL</label>
                     <input type="text" name="bg_img" class="form-control bg-dark border-secondary text-white font-monospace" placeholder="https://images.unsplash.com/..." value="{{ old('bg_img', $banner->bg_img) }}">
+                </div>
+
+                <div class="col-md-6 mt-3">
+                    <label class="form-label small text-info fw-bold"><i class="fas fa-mobile-alt me-1"></i> Upload Mobile Image (Recommended: 800×450)</label>
+                    <input type="file" name="mobile_bg_image_file" class="form-control bg-dark border-info text-white" accept="image/*">
+                </div>
+
+                <div class="col-md-6 mt-3">
+                    <label class="form-label small text-info">OR Mobile External Image URL (Leave blank for fallback)</label>
+                    <input type="text" name="mobile_bg_img" class="form-control bg-dark border-secondary text-white font-monospace" placeholder="Leave blank to fall back to desktop image" value="{{ old('mobile_bg_img', $banner->mobile_bg_img) }}">
                 </div>
             </div>
 

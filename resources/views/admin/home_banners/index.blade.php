@@ -212,7 +212,14 @@
                             <span class="text-secondary fw-bold font-monospace" style="font-size: 12px;">{{ $loop->iteration }}</span>
                         </td>
                         <td>
-                            <img src="{{ $banner->image_url }}" class="banner-thumb" alt="Background" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2000&auto=format&fit=crop';">
+                            <div class="d-flex flex-column gap-1">
+                                <img src="{{ $banner->image_url }}" class="banner-thumb" alt="Desktop Background" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2000&auto=format&fit=crop';">
+                                @if($banner->mobile_bg_img)
+                                    <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50" style="font-size: 9px; width: fit-content;">
+                                        <i class="fas fa-mobile-alt me-1"></i>Mobile Set
+                                    </span>
+                                @endif
+                            </div>
                         </td>
                         <td>
                             @if($banner->tag)

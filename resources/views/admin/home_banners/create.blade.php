@@ -1,7 +1,7 @@
 @extends('admin.master')
 
 @section('content')
-<div class="container-fluid py-4" style="max-width: 900px;">
+<div class="container-fluid py-4" data-bs-theme="dark" style="max-width: 900px;">
 
     <!-- Header & Back Button -->
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -98,18 +98,31 @@
                 </div>
             </div>
 
-            <!-- 4. Background Image -->
+            <!-- 4. Background Image (Desktop & Mobile) -->
             <div class="row g-3 mb-4 pb-3 border-bottom border-secondary">
-                <div class="col-12"><strong class="text-warning small text-uppercase">4. Background Image</strong></div>
+                <div class="col-12">
+                    <strong class="text-warning small text-uppercase">4. Banner Images (Desktop &amp; Mobile)</strong>
+                    <div class="small text-secondary mt-0.5">Upload a wide banner for desktop and an optional dedicated image for mobile screens (falls back to desktop image if left blank).</div>
+                </div>
 
                 <div class="col-md-6">
-                    <label class="form-label small text-muted">Upload Image File (Recommended: 1920x800)</label>
+                    <label class="form-label small text-muted">Desktop Image File (Recommended: 1920×600)</label>
                     <input type="file" name="bg_image_file" class="form-control bg-dark border-secondary text-white" accept="image/*">
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label small text-muted">OR External Image URL</label>
+                    <label class="form-label small text-muted">OR Desktop External Image URL</label>
                     <input type="text" name="bg_img" class="form-control bg-dark border-secondary text-white font-monospace" placeholder="https://images.unsplash.com/..." value="{{ old('bg_img') }}">
+                </div>
+
+                <div class="col-md-6 mt-3">
+                    <label class="form-label small text-info fw-bold"><i class="fas fa-mobile-alt me-1"></i> Mobile Image File (Optional — Recommended: 800×450)</label>
+                    <input type="file" name="mobile_bg_image_file" class="form-control bg-dark border-info text-white" accept="image/*">
+                </div>
+
+                <div class="col-md-6 mt-3">
+                    <label class="form-label small text-info">OR Mobile External Image URL (Optional)</label>
+                    <input type="text" name="mobile_bg_img" class="form-control bg-dark border-secondary text-white font-monospace" placeholder="Leave blank to use desktop image" value="{{ old('mobile_bg_img') }}">
                 </div>
             </div>
 
