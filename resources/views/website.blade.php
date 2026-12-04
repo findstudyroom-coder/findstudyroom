@@ -175,9 +175,9 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
 @endphp
 
 <!-- HERO SECTION WITH DYNAMIC BANNER (Compact & No Slider Signs) -->
-<section class="relative min-h-[400px] lg:min-h-[440px] flex items-center overflow-hidden bg-[#071322]">
-  <!-- Dynamic Clickable Background Slider -->
-  <div class="absolute inset-0 z-10">
+<section class="relative bg-[#071322] overflow-hidden lg:min-h-[440px] lg:flex lg:items-center">
+  <!-- Dynamic Clickable Background Slider (Separated on Mobile above Filter, Full-Bleed on Desktop) -->
+  <div class="relative w-full h-[210px] sm:h-[270px] overflow-hidden lg:overflow-visible lg:h-full lg:absolute lg:inset-0 z-10">
     @foreach($bannerSlides as $index => $slide)
       @php
           $bgHasHeadline = trim((string)($slide['title_pre'] ?? '')) !== ''
@@ -192,7 +192,7 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
            class="hero-bg-slide block absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out cursor-pointer {{ $index == 0 ? 'opacity-100 pointer-events-auto z-10' : 'opacity-0 pointer-events-none z-0' }}"
            style="background-image: url('{{ $slide['bg_img'] }}');">
           @if($bgHasHeadline)
-            <div class="absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 pointer-events-none"></div>
+            <div class="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 pointer-events-none"></div>
           @endif
         </a>
       @else
@@ -200,24 +200,24 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
              class="hero-bg-slide absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out pointer-events-none {{ $index == 0 ? 'opacity-100 z-10' : 'opacity-0 z-0' }}"
              style="background-image: url('{{ $slide['bg_img'] }}');">
           @if($bgHasHeadline)
-            <div class="absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 pointer-events-none"></div>
+            <div class="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#061220]/95 via-[#081a2e]/85 to-[#061220]/75 pointer-events-none"></div>
           @endif
         </div>
       @endif
     @endforeach
   </div>
 
-  <!-- Ambient Glow Effects -->
-  <div class="absolute -top-28 -left-28 w-96 h-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none z-10"></div>
-  <div class="absolute -bottom-28 right-1/4 w-96 h-96 bg-yellow-400/10 rounded-full blur-3xl pointer-events-none z-10"></div>
+  <!-- Ambient Glow Effects (Desktop) -->
+  <div class="hidden lg:block absolute -top-28 -left-28 w-96 h-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none z-10"></div>
+  <div class="hidden lg:block absolute -bottom-28 right-1/4 w-96 h-96 bg-yellow-400/10 rounded-full blur-3xl pointer-events-none z-10"></div>
   
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 relative z-20 pointer-events-none w-full flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-6 lg:py-10 relative z-20 pointer-events-none w-full flex flex-col lg:flex-row items-center justify-between gap-0 lg:gap-10">
     
     <!-- Left Content: Dynamic Auto-Sliding Banner -->
     <div class="w-full lg:w-1/2 text-left relative flex flex-col justify-center pointer-events-none" id="heroBannerWrapper">
       
       <!-- Slide Track -->
-      <div class="relative w-full min-h-[170px] sm:min-h-[190px] pointer-events-none">
+      <div class="relative w-full overflow-hidden lg:overflow-visible min-h-0 lg:min-h-[190px] pointer-events-none">
         @foreach($bannerSlides as $idx => $slide)
           @php
               $hasTag = !empty(trim((string)($slide['tag'] ?? '')));
@@ -230,32 +230,34 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
           <div class="hero-text-slide pointer-events-none transition-all duration-500 ease-out {{ $idx === 0 ? 'opacity-100 translate-x-0 relative z-10' : 'opacity-0 translate-x-6 absolute inset-0 z-0' }}" data-slide="{{ $idx }}">
             
             @if($hasHeadline)
-              @if($hasTag)
-                <!-- Pill Tag -->
-                <div class="mb-3">
-                  <span class="border {{ $slide['tag_border'] }} uppercase tracking-wider text-[11px] font-extrabold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-sm">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-ping"></span>
-                    {{ $slide['tag'] }}
-                  </span>
-                </div>
-              @endif
+              <div class="pb-4 lg:pb-0">
+                @if($hasTag)
+                  <!-- Pill Tag -->
+                  <div class="mb-2 lg:mb-3">
+                    <span class="border {{ $slide['tag_border'] }} uppercase tracking-wider text-[11px] font-extrabold px-3 py-0.5 rounded-full inline-flex items-center gap-1.5 shadow-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-ping"></span>
+                      {{ $slide['tag'] }}
+                    </span>
+                  </div>
+                @endif
 
-              <!-- Title with Optional Signature Yellow Highlight -->
-              <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white mb-5 leading-tight tracking-tight">
-                {{ $slide['title_pre'] }}@if($hasHighlight)<span class="bg-[#fef08a] text-slate-900 px-2.5 py-0.5 rounded-lg inline-block my-0.5 font-black shadow-sm">{{ $slide['highlight'] }}</span>@endif{{ $slide['title_post'] }}
-              </h1>
-              
-              {{-- Description text commented out for compact sleek height: {{ $slide['desc'] ?? '' }} --}}
+                <!-- Title with Optional Signature Yellow Highlight -->
+                <h1 class="font-display text-2xl sm:text-3xl lg:text-[44px] font-extrabold text-white mb-3 lg:mb-5 leading-tight tracking-tight">
+                  {{ $slide['title_pre'] }}@if($hasHighlight)<span class="bg-[#fef08a] text-slate-900 px-2.5 py-0.5 rounded-lg inline-block my-0.5 font-black shadow-sm">{{ $slide['highlight'] }}</span>@endif{{ $slide['title_post'] }}
+                </h1>
+                
+                {{-- Description text commented out for compact sleek height: {{ $slide['desc'] ?? '' }} --}}
 
-              @if($hasBtnText)
-                <!-- Yellow CTA Button -->
-                <div class="pointer-events-auto inline-block">
-                  <a href="{{ $slide['btn_link'] }}" class="bg-[#fde047] hover:bg-yellow-400 text-slate-950 font-bold px-6 py-2.5 rounded-full inline-flex items-center gap-2 shadow-lg shadow-yellow-400/20 hover:shadow-yellow-400/40 transition-all transform hover:-translate-y-0.5 text-sm sm:text-base">
-                    <span>{{ $slide['btn_text'] }}</span>
-                    <svg class="w-4 h-4 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                  </a>
-                </div>
-              @endif
+                @if($hasBtnText)
+                  <!-- Yellow CTA Button -->
+                  <div class="pointer-events-auto inline-block">
+                    <a href="{{ $slide['btn_link'] }}" class="bg-[#fde047] hover:bg-yellow-400 text-slate-950 font-bold px-5 py-2 lg:px-6 lg:py-2.5 rounded-full inline-flex items-center gap-2 shadow-lg shadow-yellow-400/20 hover:shadow-yellow-400/40 transition-all transform hover:-translate-y-0.5 text-sm sm:text-base">
+                      <span>{{ $slide['btn_text'] }}</span>
+                      <svg class="w-4 h-4 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </a>
+                  </div>
+                @endif
+              </div>
             @endif
 
           </div>
