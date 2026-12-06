@@ -294,6 +294,7 @@ Route::get('/about', [WebsiteController::class, 'about'])->name('about');
 Route::view('/privacy-policy', 'static.privacy')->name('privacy.policy');
 Route::view('/faq', 'static.faq')->name('faq');
 Route::view('/contact-us', 'static.contact')->name('contact.us');
+Route::view('/coaching-institue', 'dummy-coaching');
 Route::post('/contact-us', [UserController::class, 'Contactstore'])->name('contact.store');
 Route::get('/library-template-download', function () {
     $path = public_path('downloads/libraries_alwar_jaipur_template.csv');
