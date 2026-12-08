@@ -3,19 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@yield('title', 'Findstudyroom - Find the Best Tutors Near You')</title>
-  <meta name="description" content="@yield('meta_description', 'Find the best tutors near you for board exam preparation, JEE, NEET, and home tuition. Discover trusted local tutors across subjects and classes.')">
-  <meta name="keywords" content="@yield('meta_keywords', 'tutors near me, online tutor, home tutor, JEE coaching, NEET coaching, board exam tutor, local tutor, best tutor')">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="@yield('canonical', url()->current())">
-  <meta property="og:title" content="@yield('og_title', 'Findstudyroom - Find the Best Tutors Near You')" />
-  <meta property="og:description" content="@yield('og_description', 'Find the best tutors near you for board exam preparation, JEE, NEET, and home tuition. Discover trusted local tutors across subjects and classes.')" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="{{ url()->current() }}" />
-  <meta property="og:image" content="{{ asset('public/uploads/og-image.png') }}" />
+  @php
+    $yieldRaw = fn (string $key, string $default = '') => trim(html_entity_decode((string) ($__env->yieldContent($key) ?: $default), ENT_QUOTES, 'UTF-8'));
+    $seoData = $seo ?? [];
+    if (empty($seoData)) {
+      $pathOverride = \App\Services\SeoService::findOverride(null, null, null, '/' . ltrim(request()->path(), '/'));
+      if ($pathOverride) {
+        $seoData = \App\Services\SeoService::resolve($pathOverride->page_key, $pathOverride->entity_type, $pathOverride->entity_id, [
+          'title' => $yieldRaw('title', 'FindStudyRoom'),
+          'description' => $yieldRaw('meta_description', 'FindStudyRoom connects learners with study libraries, tutors, and coaching institutes.'),
+          'keywords' => $yieldRaw('meta_keywords', ''),
+          'canonical' => $yieldRaw('canonical', url()->current()),
+          'og_image' => $yieldRaw('og_image', asset('public/uploads/logo.svg')),
+        ], '/' . ltrim(request()->path(), '/'));
+      }
+    }
+    $resolvedTitle = trim((string) ($seoData['title'] ?? $yieldRaw('title', 'FindStudyRoom - Find Best Study Libraries & Tutors Near You')));
+    $resolvedDesc = trim((string) ($seoData['description'] ?? $yieldRaw('meta_description', 'Find best study libraries, reading rooms, verified tutors, and coaching institutes across India on FindStudyRoom.')));
+    $resolvedKeywords = trim((string) ($seoData['keywords'] ?? $yieldRaw('meta_keywords', 'study libraries near me, reading rooms, home tutors, coaching institutes')));
+    $resolvedRobots = trim((string) ($seoData['meta_robots'] ?? $yieldRaw('meta_robots', 'index, follow')));
+    $resolvedCanonical = trim((string) ($seoData['canonical'] ?? $yieldRaw('canonical', url()->current())));
+    $resolvedOgTitle = trim((string) ($seoData['og_title'] ?? $yieldRaw('og_title', $resolvedTitle)));
+    $resolvedOgDesc = trim((string) ($seoData['og_description'] ?? $yieldRaw('og_description', $resolvedDesc)));
+    $resolvedOgImage = trim((string) ($seoData['og_image'] ?? $yieldRaw('og_image', asset('public/uploads/logo.svg'))));
+    $resolvedOgType = trim((string) ($seoData['og_type'] ?? $yieldRaw('og_type', 'website')));
+    $resolvedTwitterTitle = trim((string) ($seoData['og_title'] ?? $yieldRaw('twitter_title', $resolvedOgTitle)));
+    $resolvedTwitterDesc = trim((string) ($seoData['og_description'] ?? $yieldRaw('twitter_description', $resolvedOgDesc)));
+  @endphp
+  <title>{{ $resolvedTitle }}</title>
+  <meta name="description" content="{{ $resolvedDesc }}">
+  @if($resolvedKeywords !== '')
+  <meta name="keywords" content="{{ $resolvedKeywords }}">
+  @endif
+  <meta name="robots" content="{{ $resolvedRobots }}">
+  <link rel="canonical" href="{{ $resolvedCanonical }}">
+  @if(!empty($seoData['prev_url']))
+  <link rel="prev" href="{{ $seoData['prev_url'] }}">
+  @endif
+  @if(!empty($seoData['next_url']))
+  <link rel="next" href="{{ $seoData['next_url'] }}">
+  @endif
+  <meta property="og:site_name" content="FindStudyRoom" />
+  <meta property="og:title" content="{{ $resolvedOgTitle }}" />
+  <meta property="og:description" content="{{ $resolvedOgDesc }}" />
+  <meta property="og:type" content="{{ $resolvedOgType }}" />
+  <meta property="og:url" content="{{ $resolvedCanonical }}" />
+  <meta property="og:image" content="{{ $resolvedOgImage }}" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="@yield('twitter_title', 'Findstudyroom - Find the Best Tutors Near You')" />
-  <meta name="twitter:description" content="@yield('twitter_description', 'Find the best tutors near you for board exam preparation, JEE, NEET, and home tuition. Discover trusted local tutors across subjects and classes.')" />
+  <meta name="twitter:title" content="{{ $resolvedTwitterTitle }}" />
+  <meta name="twitter:description" content="{{ $resolvedTwitterDesc }}" />
+  <meta name="twitter:image" content="{{ $resolvedOgImage }}" />
+  @if(!empty($seoData['schemas']) && is_array($seoData['schemas']))
+    @foreach($seoData['schemas'] as $schemaItem)
+      <script type="application/ld+json">{!! json_encode($schemaItem, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endforeach
+  @endif
   @stack('head')
       <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('public/uploads/fav.svg') }}">

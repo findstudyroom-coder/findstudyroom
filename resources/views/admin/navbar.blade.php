@@ -215,6 +215,11 @@
                 <i class="fas fa-images" style="color: #f59e0b;"></i> Home Banners
             </a>
         </li>
+        <li class="{{ request()->routeIs('seo-pages.*') ? 'active' : '' }}">
+            <a href="{{ route('seo-pages.index') }}">
+                <i class="fas fa-search-location" style="color: #38bdf8;"></i> SEO Manager
+            </a>
+        </li>
         @endif
         
         @can('users.view')

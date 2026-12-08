@@ -25,6 +25,8 @@ use App\Http\Controllers\Admin\LibraryDetailController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\SeatController;
 use App\Http\Controllers\Admin\LibraryVisitorController;
+use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\Admin\SeoPageController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -69,189 +71,8 @@ Route::get('/debug-permissions', function() {
     ]);
 });
 
-Route::get('/sitemap.xml', function () {
-    $libraries = \App\Models\Library::whereNotNull('slug')->get();
-    $tutors = \App\Models\Tutor::get();
-    $blogs = \App\Models\Blog::whereNotNull('slug')->get();
-    $urls = [];
-
-    // Homepage
-    $urls[] = [
-        'loc' => url('/'),
-        'lastmod' => now()->toAtomString(),
-        'changefreq' => 'daily',
-        'priority' => '1.0',
-    ];
-
-    // All Libraries Page
-    $urls[] = [
-        'loc' => url('/all-libraries'),
-        'lastmod' => now()->toAtomString(),
-        'changefreq' => 'daily',
-        'priority' => '0.9',
-    ];
-
-    // All Tutors Page
-    $urls[] = [
-        'loc' => url('/all-tutors'),
-        'lastmod' => now()->toAtomString(),
-        'changefreq' => 'daily',
-        'priority' => '0.9',
-    ];
-
-    // Static Pages
-    $urls[] = [
-        'loc' => url('/about'),
-        'lastmod' => now()->toAtomString(),
-        'changefreq' => 'monthly',
-        'priority' => '0.7',
-    ];
-
-    $urls[] = [
-        'loc' => url('/privacy-policy'),
-        'lastmod' => now()->toAtomString(),
-        'changefreq' => 'monthly',
-        'priority' => '0.6',
-    ];
-
-    $urls[] = [
-        'loc' => url('/faq'),
-        'lastmod' => now()->toAtomString(),
-        'changefreq' => 'monthly',
-        'priority' => '0.7',
-    ];
-
-    $urls[] = [
-        'loc' => url('/contact-us'),
-        'lastmod' => now()->toAtomString(),
-        'changefreq' => 'monthly',
-        'priority' => '0.6',
-    ];
-
-    // Library Detail Pages
-    foreach ($libraries as $library) {
-        $urls[] = [
-            'loc' => url('/library/' . $library->slug),
-            'lastmod' => optional($library->updated_at ?? $library->created_at)->toAtomString() ?: now()->toAtomString(),
-            'changefreq' => 'weekly',
-            'priority' => '0.7',
-        ];
-    }
-
-    // Tutor Detail Pages
-    foreach ($tutors as $tutor) {
-        $slug = $tutor->slug ?? \Illuminate\Support\Str::slug($tutor->full_name);
-        $urls[] = [
-            'loc' => url('/tutor/' . $slug),
-            'lastmod' => optional($tutor->updated_at ?? $tutor->created_at)->toAtomString() ?: now()->toAtomString(),
-            'changefreq' => 'weekly',
-            'priority' => '0.7',
-        ];
-    }
-
-    // Blog Detail Pages
-    foreach ($blogs as $blog) {
-        $urls[] = [
-            'loc' => url('/blog/' . $blog->slug),
-            'lastmod' => optional($blog->updated_at ?? $blog->created_at)->toAtomString() ?: now()->toAtomString(),
-            'changefreq' => 'weekly',
-            'priority' => '0.7',
-        ];
-    }
-
-    // Split into chunks (sitemap protocol allows up to 50k URLs per sitemap)
-    $chunkSize = 50000;
-    $chunks = array_chunk($urls, $chunkSize);
-
-    if (count($chunks) <= 1) {
-        // Single sitemap
-        $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
-        $xml .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
-
-        foreach ($urls as $url) {
-            $xml .= "  <url>\n";
-            $xml .= "    <loc>" . e($url['loc']) . "</loc>\n";
-            $xml .= "    <lastmod>" . e($url['lastmod']) . "</lastmod>\n";
-            $xml .= "    <changefreq>" . e($url['changefreq']) . "</changefreq>\n";
-            $xml .= "    <priority>" . e($url['priority']) . "</priority>\n";
-            $xml .= "  </url>\n";
-        }
-
-        $xml .= "</urlset>";
-
-        return response($xml, 200, ['Content-Type' => 'application/xml']);
-    }
-
-    // Sitemap index when multiple chunks
-    $indexXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
-    $indexXml .= "<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
-
-    for ($i = 0; $i < count($chunks); $i++) {
-        $indexXml .= "  <sitemap>\n";
-        $indexXml .= "    <loc>" . url('/sitemap-' . ($i + 1) . '.xml') . "</loc>\n";
-        $indexXml .= "    <lastmod>" . now()->toAtomString() . "</lastmod>\n";
-        $indexXml .= "  </sitemap>\n";
-    }
-
-    $indexXml .= "</sitemapindex>";
-
-    return response($indexXml, 200, ['Content-Type' => 'application/xml']);
-});
-
-// Child sitemap pages: /sitemap-1.xml, /sitemap-2.xml, ...
-Route::get('/sitemap-{index}.xml', function ($index) {
-    $libraries = \App\Models\Library::whereNotNull('slug')->get();
-    $tutors = \App\Models\Tutor::get();
-    $blogs = \App\Models\Blog::whereNotNull('slug')->get();
-    $urls = [];
-
-    $urls[] = [ 'loc' => url('/'), 'lastmod' => now()->toAtomString(), 'changefreq' => 'daily', 'priority' => '1.0' ];
-    $urls[] = [ 'loc' => url('/all-libraries'), 'lastmod' => now()->toAtomString(), 'changefreq' => 'daily', 'priority' => '0.9' ];
-    $urls[] = [ 'loc' => url('/all-tutors'), 'lastmod' => now()->toAtomString(), 'changefreq' => 'daily', 'priority' => '0.9' ];
-    $urls[] = [ 'loc' => url('/about'), 'lastmod' => now()->toAtomString(), 'changefreq' => 'monthly', 'priority' => '0.7' ];
-    $urls[] = [ 'loc' => url('/privacy-policy'), 'lastmod' => now()->toAtomString(), 'changefreq' => 'monthly', 'priority' => '0.6' ];
-    $urls[] = [ 'loc' => url('/faq'), 'lastmod' => now()->toAtomString(), 'changefreq' => 'monthly', 'priority' => '0.7' ];
-    $urls[] = [ 'loc' => url('/contact-us'), 'lastmod' => now()->toAtomString(), 'changefreq' => 'monthly', 'priority' => '0.6' ];
-
-    foreach ($libraries as $library) {
-        $urls[] = [ 'loc' => url('/library/' . $library->slug), 'lastmod' => optional($library->updated_at ?? $library->created_at)->toAtomString() ?: now()->toAtomString(), 'changefreq' => 'weekly', 'priority' => '0.7' ];
-    }
-
-    foreach ($tutors as $tutor) {
-        $slug = $tutor->slug ?? \Illuminate\Support\Str::slug($tutor->full_name);
-        $urls[] = [ 'loc' => url('/tutor/' . $slug), 'lastmod' => optional($tutor->updated_at ?? $tutor->created_at)->toAtomString() ?: now()->toAtomString(), 'changefreq' => 'weekly', 'priority' => '0.7' ];
-    }
-
-    foreach ($blogs as $blog) {
-        $urls[] = [ 'loc' => url('/blog/' . $blog->slug), 'lastmod' => optional($blog->updated_at ?? $blog->created_at)->toAtomString() ?: now()->toAtomString(), 'changefreq' => 'weekly', 'priority' => '0.7' ];
-    }
-
-    $chunkSize = 50000;
-    $chunks = array_chunk($urls, $chunkSize);
-
-    $idx = max(0, intval($index) - 1);
-    if (!isset($chunks[$idx])) {
-        abort(404);
-    }
-
-    $selected = $chunks[$idx];
-
-    $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
-    $xml .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
-
-    foreach ($selected as $url) {
-        $xml .= "  <url>\n";
-        $xml .= "    <loc>" . e($url['loc']) . "</loc>\n";
-        $xml .= "    <lastmod>" . e($url['lastmod']) . "</lastmod>\n";
-        $xml .= "    <changefreq>" . e($url['changefreq']) . "</changefreq>\n";
-        $xml .= "    <priority>" . e($url['priority']) . "</priority>\n";
-        $xml .= "  </url>\n";
-    }
-
-    $xml .= "</urlset>";
-
-    return response($xml, 200, ['Content-Type' => 'application/xml']);
-})->where('index', '[0-9]+');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');
+Route::get('/sitemap-{index}.xml', [SitemapController::class, 'page'])->where('index', '[0-9]+')->name('sitemap.page');
 
 Route::get('/', [WebsiteController::class,'website']);
 Route::view('/offer', 'offer')->name('offer');
@@ -434,6 +255,11 @@ Route::get('/commando-trials-export', [\App\Http\Controllers\Admin\CommandoTrial
 // 📌 Home Hero Dynamic Banners CRUD
 Route::resource('home-banners', \App\Http\Controllers\Admin\HomeBannerController::class);
 Route::post('/home-banners/{id}/toggle-status', [\App\Http\Controllers\Admin\HomeBannerController::class, 'toggleStatus'])->name('home-banners.toggle-status');
+
+// 📌 Dynamic SEO Manager & Audit
+Route::get('/seo-pages/audit', [SeoPageController::class, 'audit'])->name('seo-pages.audit');
+Route::get('/seo-pages/manage', [SeoPageController::class, 'manage'])->name('seo-pages.manage');
+Route::resource('seo-pages', SeoPageController::class);
 
 Route::get('/users', [UserController::class, 'index'])->name('users.index');
 Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');

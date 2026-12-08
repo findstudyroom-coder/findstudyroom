@@ -27,7 +27,7 @@ $remainingDistricts = $districts->skip(8);
         </div>
         
         <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3 tracking-tight">
-            Find the Best Libraries & Study Rooms in {{ $district->name }}
+            {{ $seo['h1'] ?? ('Find the Best Libraries & Study Rooms in ' . $district->name) }}
         </h1>
         <p class="text-sm md:text-base text-gray-500 max-w-4xl leading-relaxed">
             Compare peaceful study zones in {{ $district->name }} by location, transparent monthly fees, high-speed WiFi, silent AC cabins, flexible shifts, and real student reviews.
@@ -195,6 +195,8 @@ $remainingDistricts = $districts->skip(8);
         </div>
     </div>
 </section>
+
+@include('partials.seo-content-section')
 
 @endsection
 

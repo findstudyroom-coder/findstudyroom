@@ -28,7 +28,7 @@ $contactSchema = [
             ],
             'potentialAction' => [
                 '@type' => 'SearchAction',
-                'target' => url('/search?q={search_term_string}'),
+                'target' => url('/search?search={search_term_string}'),
                 'query-input' => 'required name=search_term_string',
             ],
         ],
@@ -59,13 +59,13 @@ $contactSchema = [
 ];
 @endphp
 
-@section('title', 'Contact Us | Findstudyroom - Get Support')
-@section('meta_description', 'Contact Findstudyroom for support. Reach out with questions about tutors, libraries, or listing your business.')
-@section('meta_keywords', 'contact us, support, findstudyroom contact, customer service')
-@section('og_title', 'Contact Findstudyroom')
-@section('og_description', 'Get in touch with our support team. We are here to help you find the best tutors and study spaces.')
-@section('twitter_title', 'Contact Findstudyroom')
-@section('twitter_description', 'Reach out to Findstudyroom support team.')
+@section('title', 'Contact FindStudyRoom | Support & Business Enquiries')
+@section('meta_description', 'Contact FindStudyRoom support for library bookings, home tutor requests, coaching partnerships, and listing your study library or academy across India.')
+@section('meta_keywords', 'contact FindStudyRoom, study library support, tutor inquiry India, list coaching institute')
+@section('og_title', 'Contact FindStudyRoom | Support & Business Enquiries')
+@section('og_description', 'Contact FindStudyRoom support for library bookings, home tutor requests, coaching partnerships, and listing your study library or academy across India.')
+@section('twitter_title', 'Contact FindStudyRoom | Support & Business Enquiries')
+@section('twitter_description', 'Reach out to the FindStudyRoom support team for help with study spaces, tutors, or institute listings.')
 
 @push('head')
 <script type="application/ld+json">
@@ -206,4 +206,5 @@ $contactSchema = [
     </div> -->
   </div>
 </section>
+@include('partials.seo-content-section')
 @endsection

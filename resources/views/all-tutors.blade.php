@@ -13,8 +13,8 @@ use App\Services\ImageService;
   <div class="max-w-7xl mx-auto">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10">
       <div>
-        <h1 class="text-4xl font-bold text-gray-900">All Tutors</h1>
-        <p class="mt-3 text-gray-500 max-w-2xl">Discover verified tutors for all subjects, boards and exam preparation.</p>
+        <h1 class="text-4xl font-bold text-gray-900">{{ $seo['h1'] ?? 'All Tutors' }}</h1>
+        <p class="mt-3 text-gray-500 max-w-2xl">Discover verified home and online tutors for all subjects, boards and exam preparation.</p>
       </div>
     </div>
 
@@ -46,4 +46,7 @@ use App\Services\ImageService;
     </div>
   </div>
 </section>
+
+@include('partials.seo-content-section')
+
 @endsection

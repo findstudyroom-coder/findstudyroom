@@ -10,9 +10,6 @@
     $cAddress = $coaching?->full_address ?: ($coaching?->area_locality ? trim($coaching->area_locality . ($cCity ? ', ' . $cCity : ''), ', ') : $cCity);
 @endphp
 
-@section('title', trim($cName . ($cType ? ' — ' . $cType : '') . ($cCity ? ' | ' . $cCity : '')))
-@section('meta_description', $coaching?->short_description ?: ($coaching?->description ?: $cName))
-
 @push('head')
 <style>
     .glass-panel {
@@ -1100,4 +1097,7 @@
         }
     });
 </script>
+
+@include('partials.seo-content-section')
+
 @endsection

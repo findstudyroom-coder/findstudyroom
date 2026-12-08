@@ -1,6 +1,7 @@
 @extends('master')
 
 @section('title', 'Tutor Dashboard')
+@section('meta_robots', 'noindex, nofollow')
 
 @section('content')
 <div class="max-w-3xl mx-auto bg-white p-6 rounded shadow">

@@ -1,10 +1,11 @@
 @extends('master')
 
 @section('title', 'Register')
+@section('meta_robots', 'noindex, nofollow')
 
 @section('content')
 <div class="max-w-md mx-auto bg-white p-6 rounded shadow">
-    <h2 class="text-2xl mb-4">Register</h2>
+    <h1 class="text-2xl mb-4">Register</h1>
     @if ($errors->any())
         <div class="bg-red-50 text-red-700 p-3 mb-4">
             <ul>

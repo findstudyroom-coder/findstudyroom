@@ -1,10 +1,10 @@
 @extends('master')
 
-@section('title', 'Special ₹499 Library Owner Listing Offer | FindStudyRoom')
-@section('meta_description', 'Full karein apni library ke khali desks! List your library on FindStudyRoom for just ₹499. Reach 1,000+ serious students across India with verified trust badge, Google discoverability, and 1-Year library management software.')
-@section('meta_keywords', 'library listing offer, list study room, library owners ₹499, study hall promotion, FindStudyRoom offer, library management app')
-@section('og_title', 'Special ₹499 Library Owner Listing Offer | FindStudyRoom')
-@section('og_description', 'Showcase your library to thousands of serious aspirants. ₹499 introductory offer includes 1-Year software, verified badge, and Google discoverability.')
+@section('title', 'Special ₹499 Library Listing Offer | FindStudyRoom')
+@section('meta_description', 'List your study library on FindStudyRoom for ₹499 to reach serious aspirants across India with a verified badge, Google visibility, and 1-year management tools.')
+@section('meta_keywords', 'list study library offer, promote reading room, library listing India, FindStudyRoom library software')
+@section('og_title', 'Special ₹499 Library Listing Offer | FindStudyRoom')
+@section('og_description', 'List your study library on FindStudyRoom for ₹499 to reach serious aspirants across India with a verified badge, Google visibility, and 1-year management tools.')
 @section('og_image', asset('public/uploads/offer-hero-library.jpg'))
 @section('twitter_title', 'Special ₹499 Library Owner Listing Offer | FindStudyRoom')
 @section('twitter_description', 'Showcase your library to thousands of serious aspirants with FindStudyRoom.')
@@ -1312,4 +1312,5 @@
     }, 800);
   }
 </script>
+@include('partials.seo-content-section')
 @endsection

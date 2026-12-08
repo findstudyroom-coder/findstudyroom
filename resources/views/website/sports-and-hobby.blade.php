@@ -1,18 +1,5 @@
 @extends('master')
 
-@php
-    $pageTitle = 'Sports, Martial Arts & Hobby Academies | Findstudyroom';
-    $pageDesc = 'Discover premier sports academies, martial arts dojos, yoga sanctuaries, and hobby centers near you. Check verified senseis, class schedules, fees, and book free trial slots.';
-@endphp
-
-@section('title', $pageTitle)
-@section('meta_description', $pageDesc)
-@section('meta_keywords', 'sports academy, martial arts dojo, karate classes, judo classes, yoga studio, boxing academy, fitness sanctuary, Alwar sports')
-@section('og_title', $pageTitle)
-@section('og_description', $pageDesc)
-@section('twitter_title', $pageTitle)
-@section('twitter_description', $pageDesc)
-
 @push('head')
 <style>
     .coaching-card {
@@ -43,7 +30,7 @@
                         SPORTS &amp; HOBBY ACADEMIES
                     </div>
                     <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                        Find Premier Sports &amp; Movement Sanctuaries
+                        {{ $seo['h1'] ?? 'Find Premier Sports & Coaching Sanctuaries' }}
                     </h1>
                     <p class="text-slate-300 text-sm sm:text-base mt-4 font-light leading-relaxed">
                         Explore certified martial arts dojos, Olympic tatami academies, yoga physiology suites, and specialized sports clubs. Compare disciplines, certified senseis, and book your verified free trial.
@@ -368,4 +355,7 @@
     </section>
 
 </div>
+
+@include('partials.seo-content-section')
+
 @endsection

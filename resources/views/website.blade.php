@@ -2,16 +2,7 @@
 
 @php
 use App\Services\ImageService;
-$homeDescription = 'Looking for a peaceful study room or expert tutor? Search and compare the best study libraries and tutors near you. Check fees, amenities, and book a free visit today!';
 @endphp
-
-@section('title', 'Findstudyroom - Find Best Study Libraries & Tutors Near You')
-@section('meta_description', $homeDescription)
-@section('meta_keywords', 'best study library near me, tutors near me, library booking, top study room, coaching center, affordable library membership')
-@section('og_title', 'Findstudyroom - Find Best Study Libraries & Tutors Near You')
-@section('og_description', $homeDescription)
-@section('twitter_title', 'Findstudyroom - Find Best Study Libraries & Tutors Near You')
-@section('twitter_description', $homeDescription)
 
 @push('head')
 <!-- Google tag (gtag.js) -->
@@ -22,44 +13,6 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
   gtag('js', new Date());
 
   gtag('config', 'AW-18277818134');
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "name": "Findstudyroom",
-      "url": "{{ url('/') }}",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "{{ url('/search') }}?search={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    },
-    {
-      "@type": "Organization",
-      "name": "Findstudyroom",
-      "url": "{{ url('/') }}",
-      "logo": "{{ asset('public/uploads/logo.svg') }}",
-      "email": "findstudyroom@gmail.com",
-      "telephone": "+91-8386992953",
-      "sameAs": [
-        "https://www.instagram.com/findstudyroom/"
-      ],
-      "contactPoint": [
-        {
-          "@type": "ContactPoint",
-          "telephone": "+91-8386992953",
-          "contactType": "customer service",
-          "email": "findstudyroom@gmail.com",
-          "availableLanguage": ["English", "Hindi"]
-        }
-      ]
-    }
-  ]
-}
 </script>
 @endpush
 
@@ -255,9 +208,9 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
                 @endif
 
                 <!-- Title with Optional Signature Yellow Highlight -->
-                <h1 class="font-display text-2xl sm:text-3xl md:text-2xl lg:text-[44px] font-extrabold text-white mb-3 md:mb-3 lg:mb-5 leading-tight tracking-tight">
+                <h2 class="font-display text-2xl sm:text-3xl md:text-2xl lg:text-[44px] font-extrabold text-white mb-3 md:mb-3 lg:mb-5 leading-tight tracking-tight">
                   {{ $slide['title_pre'] }}@if($hasHighlight)<span class="bg-[#fef08a] text-slate-900 px-2.5 py-0.5 rounded-lg inline-block my-0.5 font-black shadow-sm">{{ $slide['highlight'] }}</span>@endif{{ $slide['title_post'] }}
-                </h1>
+                </h2>
                 
                 {{-- Description text commented out for compact sleek height: {{ $slide['desc'] ?? '' }} --}}
 
@@ -284,7 +237,7 @@ $homeDescription = 'Looking for a peaceful study room or expert tutor? Search an
       
       <div class="w-full max-w-md md:max-w-[300px] lg:max-w-md mx-auto md:mx-0 md:ml-auto animate-slide-up stagger-3 bg-white rounded-2xl p-5 md:p-3.5 lg:p-6 shadow-2xl">
         
-        <h1 class="text-lg md:text-base lg:text-xl font-bold text-gray-900 mb-4 md:mb-2 lg:mb-4">Find The Right Study Space</h1>
+        <h2 class="text-lg md:text-base lg:text-xl font-bold text-gray-900 mb-4 md:mb-2 lg:mb-4">Find The Right Study Space</h2>
 
         <!-- Tabs -->
         <div class="flex items-center gap-6 md:gap-4 lg:gap-6 border-b border-gray-100 mb-4 md:mb-2.5 lg:mb-4" id="searchTabs">
@@ -880,6 +833,18 @@ document.addEventListener('DOMContentLoaded', function() {
   </div>
 </section>
 @endif
+
+<section aria-label="About FindStudyRoom Study Libraries" class="bg-white border-t border-slate-200/80 pt-10 pb-2 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto">
+    <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+      {{ $seo['h1'] ?? 'Find Best Study Libraries, Reading Rooms & Tutors Near You' }}
+    </h1>
+    @if(!empty($seo['intro']))
+      <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-3xl">{{ $seo['intro'] }}</p>
+    @endif
+  </div>
+</section>
+@include('partials.seo-content-section')
 
 @endsection
 
