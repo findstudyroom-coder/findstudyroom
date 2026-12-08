@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\HasDateRangeScope;
 
 class HomeBanner extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDateRangeScope;
 
     protected $table = 'home_banners';
 

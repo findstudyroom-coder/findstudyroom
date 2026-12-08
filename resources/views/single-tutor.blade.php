@@ -92,4 +92,7 @@ use App\Services\ImageService;
     </aside>
   </div>
 </section>
+
+@include('partials.seo-content-section')
+
 @endsection

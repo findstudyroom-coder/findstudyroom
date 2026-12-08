@@ -10,10 +10,10 @@ use App\Services\ImageService;
 <section class="pt-12 pb-8 px-6 bg-white">
     <div class="max-w-7xl mx-auto">
         <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3 tracking-tight">
-            Find the Best Libraries & Study Rooms in {{ $state->name ?? 'Rajasthan' }}
+            {{ $seo['h1'] ?? ('Find the Best Libraries & Study Rooms in ' . ($state->name ?? 'Rajasthan')) }}
         </h1>
         <p class="text-sm md:text-base text-gray-500 max-w-4xl leading-relaxed">
-            Compare {{ count($libraries) > 0 ? count($libraries).'+' : '90+' }} peaceful study zones by location, transparent monthly fees, high-speed WiFi, silent AC cabins, flexible shifts, and real student reviews across Jaipur, Alwar, Kota & beyond.
+            Compare {{ count($libraries) > 0 ? count($libraries).' ' : '' }}peaceful study zones in {{ $state->name ?? 'your state' }} by location, transparent monthly fees, high-speed WiFi, silent AC cabins, flexible shifts, and verified reviews.
         </p>
     </div>
 </section>
@@ -45,8 +45,8 @@ $remainingDistricts = $districts->skip(4);
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                     </div>
                 </div>
-                <a href="#" class="text-blue-600 font-bold text-sm hover:text-blue-800 flex items-center gap-1">
-                    View Map <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                <a href="#all-state-libraries" class="text-blue-600 font-bold text-sm hover:text-blue-800 flex items-center gap-1">
+                    Browse Libraries <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
                 </a>
             </div>
         </div>
@@ -60,11 +60,11 @@ $remainingDistricts = $districts->skip(4);
                         <p class="text-[11px] text-gray-400 mt-0.5">{{ $dist->name }} Area</p>
                     </div>
                     <span class="bg-green-50 text-green-700 text-[10px] px-2 py-0.5 rounded-full font-bold border border-green-100">
-                        {{ $dist->libraries_count ?? rand(10, 50) }}
+                        {{ $dist->libraries_count ?? 0 }}
                     </span>
                 </div>
                 <div class="flex justify-between items-center mt-2">
-                    <span class="text-blue-600 font-bold text-[13px]">₹{{ rand(6,9).'50/m' }}</span>
+                    <span class="text-blue-600 font-bold text-[13px]">{{ ($dist->libraries_count ?? 0) }} {{ ($dist->libraries_count ?? 0) === 1 ? 'Library' : 'Libraries' }}</span>
                     <svg class="w-4 h-4 text-blue-400 group-hover:text-blue-600 transition-colors group-hover:translate-x-1 transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                 </div>
             </a>
@@ -213,7 +213,7 @@ $fallbackImg = 'https://images.unsplash.com/photo-1497366216548-37526070297c?aut
 @endif
 
 <!-- All Libraries List Section -->
-<section class="px-6 py-12 bg-white">
+<section id="all-state-libraries" class="px-6 py-12 bg-white">
     <div class="max-w-7xl mx-auto">
         <h2 class="text-2xl font-bold text-gray-900 mb-6">All Libraries in {{ $state->name ?? 'Rajasthan' }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -317,6 +317,8 @@ $fallbackImg = 'https://images.unsplash.com/photo-1497366216548-37526070297c?aut
         </div>
     </div>
 </section>
+
+@include('partials.seo-content-section')
 
 <script>
 function trackCardCall(libId) {

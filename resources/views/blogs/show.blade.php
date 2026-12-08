@@ -1,8 +1,5 @@
 @extends('master')
 
-@section('title', $blog->meta_title ?: $blog->title)
-@section('meta_description', $blog->meta_description ?: \Illuminate\Support\Str::limit($blog->short_description, 155))
-
 @section('content')
 <style>
   /* ========================================================
@@ -377,4 +374,7 @@
     </div>
   </div>
 </section>
+
+@include('partials.seo-content-section')
+
 @endsection

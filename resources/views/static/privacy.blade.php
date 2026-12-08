@@ -18,13 +18,13 @@ $privacySchema = [
 ];
 @endphp
 
-@section('title', 'Privacy Policy | Findstudyroom - Data Protection & Security')
-@section('meta_description', 'Findstudyroom Privacy Policy. Understand how we protect your data, what we collect, and your privacy rights.')
-@section('meta_keywords', 'privacy policy, data protection, personal information, security, findstudyroom')
-@section('og_title', 'Privacy Policy - Findstudyroom')
-@section('og_description', 'Your privacy is our priority. Read how Findstudyroom protects your personal data.')
-@section('twitter_title', 'Privacy Policy - Findstudyroom')
-@section('twitter_description', 'Learn how we protect your privacy and data.')
+@section('title', 'Privacy Policy | FindStudyRoom Data & Security Guide')
+@section('meta_description', 'Read the FindStudyRoom Privacy Policy to learn how we collect, protect, and safeguard student, library partner, tutor, and coaching account information.')
+@section('meta_keywords', 'FindStudyRoom privacy policy, data protection, student privacy, platform security')
+@section('og_title', 'Privacy Policy | FindStudyRoom Data & Security Guide')
+@section('og_description', 'Read the FindStudyRoom Privacy Policy to learn how we collect, protect, and safeguard student, library partner, tutor, and coaching account information.')
+@section('twitter_title', 'Privacy Policy | FindStudyRoom Data & Security Guide')
+@section('twitter_description', 'Learn how FindStudyRoom protects student, tutor, and library partner privacy and security.')
 
 @push('head')
 <script type="application/ld+json">
@@ -91,4 +91,5 @@ $privacySchema = [
     </div>
   </div>
 </section>
+@include('partials.seo-content-section')
 @endsection
