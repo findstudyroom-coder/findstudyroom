@@ -34,7 +34,7 @@ class ProfileController extends Controller
         \App\Services\CoachingSetupService::ensureSchema();
         $coaching = $this->getCoaching($request);
 
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'coaching_name'       => 'required|string|max:255',
             'coaching_type'       => 'nullable|string|max:100',
             'established_year'    => 'nullable|integer|min:1800|max:2100',
@@ -74,7 +74,8 @@ class ProfileController extends Controller
             'logo_file'           => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:3072',
             'cover_file'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_files.*'     => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
-        ]);
+        ], Coaching::dateRangeValidationRules($request)));
+        $validated = Coaching::normalizeDateRangeInput($request, $validated);
 
         // Checkboxes
         $validated['scholarship_available'] = $request->has('scholarship_available');

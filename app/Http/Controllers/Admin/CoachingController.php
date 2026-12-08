@@ -74,7 +74,7 @@ class CoachingController extends Controller
     {
         \App\Services\CoachingSetupService::ensureSchema();
 
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'coaching_name'       => 'required|string|max:255',
             'slug'                => 'nullable|string|max:255|unique:coachings,slug',
             'coaching_type'       => 'nullable|string|max:100',
@@ -117,9 +117,8 @@ class CoachingController extends Controller
             'cover_image'         => 'nullable|string|max:255',
             'cover_file'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_files.*'     => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
-            'start_date'          => 'nullable|date',
-            'end_date'            => 'nullable|date|after_or_equal:start_date',
-        ]);
+        ], Coaching::dateRangeValidationRules($request)));
+        $validated = Coaching::normalizeDateRangeInput($request, $validated);
 
         // Clean slug generation
         $baseSlug = $request->filled('slug') ? Str::slug($request->slug) : Str::slug($request->coaching_name);
@@ -211,7 +210,7 @@ class CoachingController extends Controller
         \App\Services\CoachingSetupService::ensureSchema();
         $coaching = Coaching::findOrFail($id);
 
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'coaching_name'       => 'required|string|max:255',
             'slug'                => 'nullable|string|max:255|unique:coachings,slug,' . $id,
             'coaching_type'       => 'nullable|string|max:100',
@@ -254,9 +253,8 @@ class CoachingController extends Controller
             'cover_image'         => 'nullable|string|max:255',
             'cover_file'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_files.*'     => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
-            'start_date'          => 'nullable|date',
-            'end_date'            => 'nullable|date|after_or_equal:start_date',
-        ]);
+        ], Coaching::dateRangeValidationRules($request)));
+        $validated = Coaching::normalizeDateRangeInput($request, $validated);
 
         // Slug
         if ($request->filled('slug')) {
