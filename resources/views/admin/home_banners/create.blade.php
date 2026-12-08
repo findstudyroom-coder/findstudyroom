@@ -126,8 +126,10 @@
                 </div>
             </div>
 
-            <!-- 5. Order & Status -->
+            <!-- 5. Order, Schedule Dates & Status -->
             <div class="row g-3 mb-4">
+                <div class="col-12"><strong class="text-warning small text-uppercase">5. Schedule Window &amp; Status</strong></div>
+                @include('admin.partials.date-range-fields', ['model' => null])
                 <div class="col-md-6">
                     <label class="form-label small text-muted">Display Order No.</label>
                     <input type="number" name="order_no" class="form-control bg-dark border-secondary text-white" value="{{ old('order_no', 1) }}" min="1">

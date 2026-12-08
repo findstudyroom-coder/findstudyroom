@@ -23,12 +23,16 @@ class HomeBanner extends Model
         'bg_img',
         'mobile_bg_img',
         'order_no',
+        'start_date',
+        'end_date',
         'status',
     ];
 
     protected $casts = [
         'status' => 'boolean',
         'order_no' => 'integer',
+        'start_date' => 'date',
+        'end_date' => 'date',
     ];
 
     /**

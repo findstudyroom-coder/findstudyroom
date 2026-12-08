@@ -27,6 +27,8 @@ class Coaching extends Model
         'weekend_batch' => 'boolean',
         'demo_class_available' => 'boolean',
         'status' => 'boolean',
+        'start_date' => 'date',
+        'end_date' => 'date',
     ];
 
     /**

@@ -200,6 +200,7 @@
                         <th style="min-width: 200px;">Tag &amp; Headline</th>
                         <th style="min-width: 130px;">Button Text</th>
                         <th style="min-width: 220px;">Linking URL</th>
+                        <th style="min-width: 160px;">Start – End Date</th>
                         <th style="width: 70px; text-align: center;">Order</th>
                         <th style="width: 100px; text-align: center;">Status</th>
                         <th class="text-end" style="width: 110px;">Actions</th>
@@ -251,6 +252,16 @@
                                 <i class="fas fa-external-link-alt text-secondary" style="font-size: 10px;"></i>
                             </a>
                         </td>
+                        <td>
+                            @if($banner->start_date || $banner->end_date)
+                                <div class="small font-monospace text-light" style="font-size: 11px;">
+                                    <div><span class="text-info">From:</span> {{ $banner->start_date ? $banner->start_date->format('d M Y') : 'Any' }}</div>
+                                    <div><span class="text-warning">To:</span> {{ $banner->end_date ? $banner->end_date->format('d M Y') : 'Any' }}</div>
+                                </div>
+                            @else
+                                <span class="text-muted small">Always</span>
+                            @endif
+                        </td>
                         <td class="text-center">
                             <span class="badge bg-dark border border-secondary text-light font-monospace py-1 px-2" style="font-size: 11px;">
                                 #{{ $banner->order_no }}
@@ -286,7 +297,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="text-center py-5 text-muted">
+                        <td colspan="9" class="text-center py-5 text-muted">
                             <i class="fas fa-images fs-1 mb-3 opacity-30 d-block" style="color: #64748b;"></i>
                             <h6 class="fw-bold text-white">No Home Banners Found</h6>
                             <p class="small mb-3" style="color: #94a3b8;">Create dynamic hero banners to engage visitors with targeted campaigns and linking URLs.</p>

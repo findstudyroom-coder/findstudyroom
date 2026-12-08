@@ -52,6 +52,12 @@ class CoachingSetupService
                     if (!Schema::hasColumn('coachings', 'trial_slots_note')) {
                         $table->string('trial_slots_note')->nullable()->after('trial_capacity_percent');
                     }
+                    if (!Schema::hasColumn('coachings', 'start_date')) {
+                        $table->date('start_date')->nullable()->after('status');
+                    }
+                    if (!Schema::hasColumn('coachings', 'end_date')) {
+                        $table->date('end_date')->nullable()->after('start_date');
+                    }
                 });
             }
 
