@@ -104,6 +104,12 @@
                             'inputClass' => 'form-control form-control-dark',
                             'labelClass' => 'form-label small text-secondary',
                         ])
+
+                        @include('admin.partials.date-range-fields', [
+                            'model' => $coaching,
+                            'inputClass' => 'form-control form-control-dark',
+                            'labelClass' => 'form-label small text-secondary',
+                        ])
                     </div>
                 </div>
             </div>

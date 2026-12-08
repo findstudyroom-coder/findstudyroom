@@ -79,7 +79,7 @@ class HomeBannerController extends Controller
      */
     protected function validateBanner(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate(array_merge([
             'tag'                  => 'nullable|string|max:100',
             'tag_border'           => 'nullable|string|max:255',
             'title_pre'            => 'nullable|string|max:100',
@@ -92,10 +92,10 @@ class HomeBannerController extends Controller
             'mobile_bg_img'        => 'nullable|string',
             'mobile_bg_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'order_no'             => 'nullable|integer',
-            'start_date'           => 'nullable|date',
-            'end_date'             => 'nullable|date|after_or_equal:start_date',
             'status'               => 'nullable|boolean',
-        ]);
+        ], HomeBanner::dateRangeValidationRules($request)));
+
+        return HomeBanner::normalizeDateRangeInput($request, $validated);
     }
 
     /**
