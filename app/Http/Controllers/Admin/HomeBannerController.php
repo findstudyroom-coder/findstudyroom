@@ -62,6 +62,12 @@ class HomeBannerController extends Controller
                 if (!\Illuminate\Support\Facades\Schema::hasColumn('home_banners', 'mobile_bg_img')) {
                     \Illuminate\Support\Facades\DB::statement('ALTER TABLE `home_banners` ADD COLUMN `mobile_bg_img` VARCHAR(255) NULL AFTER `bg_img`');
                 }
+                if (!\Illuminate\Support\Facades\Schema::hasColumn('home_banners', 'start_date')) {
+                    \Illuminate\Support\Facades\DB::statement('ALTER TABLE `home_banners` ADD COLUMN `start_date` DATE NULL AFTER `order_no`');
+                }
+                if (!\Illuminate\Support\Facades\Schema::hasColumn('home_banners', 'end_date')) {
+                    \Illuminate\Support\Facades\DB::statement('ALTER TABLE `home_banners` ADD COLUMN `end_date` DATE NULL AFTER `start_date`');
+                }
             }
         } catch (\Throwable $e) {
             // Ignore if DB driver doesn't support ALTER/MODIFY or already applied
@@ -86,6 +92,8 @@ class HomeBannerController extends Controller
             'mobile_bg_img'        => 'nullable|string',
             'mobile_bg_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'order_no'             => 'nullable|integer',
+            'start_date'           => 'nullable|date',
+            'end_date'             => 'nullable|date|after_or_equal:start_date',
             'status'               => 'nullable|boolean',
         ]);
     }

@@ -117,6 +117,8 @@ class CoachingController extends Controller
             'cover_image'         => 'nullable|string|max:255',
             'cover_file'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_files.*'     => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'start_date'          => 'nullable|date',
+            'end_date'            => 'nullable|date|after_or_equal:start_date',
         ]);
 
         // Clean slug generation
@@ -252,6 +254,8 @@ class CoachingController extends Controller
             'cover_image'         => 'nullable|string|max:255',
             'cover_file'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_files.*'     => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'start_date'          => 'nullable|date',
+            'end_date'            => 'nullable|date|after_or_equal:start_date',
         ]);
 
         // Slug

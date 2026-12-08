@@ -282,6 +282,7 @@
                         <th style="min-width: 170px;">Sub-Modules</th>
                         <th style="min-width: 160px;">Contact &amp; Location</th>
                         <th style="min-width: 140px;">Timings &amp; Batches</th>
+                        <th style="min-width: 140px;">Start – End Date</th>
                         <th style="width: 110px;" class="text-center">Status</th>
                         <th style="width: 140px;" class="text-center">Actions</th>
                     </tr>
@@ -381,6 +382,17 @@
                             @endif
                         </td>
 
+                        <td>
+                            @if($coaching->start_date || $coaching->end_date)
+                                <div class="small font-monospace text-light" style="font-size: 11px;">
+                                    <div><span class="text-info">From:</span> {{ $coaching->start_date ? $coaching->start_date->format('d M Y') : 'Any' }}</div>
+                                    <div><span class="text-warning">To:</span> {{ $coaching->end_date ? $coaching->end_date->format('d M Y') : 'Any' }}</div>
+                                </div>
+                            @else
+                                <span class="text-muted small">Always</span>
+                            @endif
+                        </td>
+
                         <td class="text-center">
                             <form action="{{ route('coachings.toggle-status', $coaching->id) }}" method="POST" class="d-inline">
                                 @csrf
@@ -422,7 +434,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="text-center py-5 text-muted">
+                        <td colspan="9" class="text-center py-5 text-muted">
                             <i class="fas fa-school fa-3x mb-3 text-secondary opacity-50"></i>
                             <div class="fs-6">No coaching institutes found matching your query.</div>
                             <a href="{{ route('coachings.create') }}" class="btn btn-warning btn-sm mt-3 fw-bold">

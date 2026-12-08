@@ -33,7 +33,7 @@ public function website(Request $request){
     $tutors = \App\Models\Tutor::latest()->take(6)->get();
     $blogs = Blog::where('status', 'published')->latest('published_at')->take(3)->get();
     $topStates = \App\Models\State::withCount('libraries')->has('libraries')->orderByDesc('libraries_count')->take(10)->get();
-    $homeBanners = \App\Models\HomeBanner::where('status', 1)->orderBy('order_no', 'asc')->orderBy('id', 'asc')->get();
+    $homeBanners = \App\Models\HomeBanner::where('status', 1)->withinDateRange()->orderBy('order_no', 'asc')->orderBy('id', 'asc')->get();
     return view('website', compact('library', 'tutors', 'blogs', 'topStates', 'homeBanners'));
 }
 
@@ -384,7 +384,7 @@ public function about()
 
     public function sportsAndHobby(Request $request)
     {
-        $query = \App\Models\Coaching::where('status', 1)->withCount(['classes', 'instructors', 'schedules', 'trials']);
+        $query = \App\Models\Coaching::where('status', 1)->withinDateRange()->withCount(['classes', 'instructors', 'schedules', 'trials']);
 
         // Search filter
         if ($request->filled('search')) {

@@ -506,6 +506,18 @@
             </div>
         </div>
 
+        <!-- 8. Visibility Schedule Window -->
+        <div class="card form-card mb-4 shadow-sm">
+            <div class="card-body p-4">
+                <div class="form-section-title">
+                    <i class="fas fa-calendar-alt me-1"></i> 8. Schedule Window (Start Date – End Date)
+                </div>
+                <div class="row g-3">
+                    @include('admin.partials.date-range-fields', ['model' => $coaching])
+                </div>
+            </div>
+        </div>
+
         <!-- Action Buttons -->
         <div class="d-flex justify-content-end gap-3 mb-5">
             <a href="{{ route('coachings.index') }}" class="btn btn-secondary px-4 py-2.5">

@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\HasDateRangeScope;
 
 class Coaching extends Model
 {
-    use HasFactory;
+    use HasFactory, HasDateRangeScope;
 
     protected $guarded = ['id'];
 
@@ -26,6 +27,8 @@ class Coaching extends Model
         'weekend_batch' => 'boolean',
         'demo_class_available' => 'boolean',
         'status' => 'boolean',
+        'start_date' => 'date',
+        'end_date' => 'date',
     ];
 
     /**
