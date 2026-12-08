@@ -1,8 +1,5 @@
 @extends('master')
 
-@section('title', 'Blogs | Findstudyroom')
-@section('meta_description', 'Read our latest blog posts and updates from Findstudyroom.')
-
 @section('content')
 <section class="bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-teal-100 via-white to-white py-12 px-6">
   <div class="max-w-7xl mx-auto">
@@ -82,4 +79,7 @@
     @endif
   </div>
 </section>
+
+@include('partials.seo-content-section')
+
 @endsection

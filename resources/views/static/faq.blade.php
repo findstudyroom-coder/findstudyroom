@@ -40,13 +40,13 @@ $faqSchema = [
 ];
 @endphp
 
-@section('title', 'FAQ - Findstudyroom | Find Tutors & Libraries')
-@section('meta_description', 'Frequently asked questions about Findstudyroom. Get answers about booking tutors, finding study libraries, and more.')
-@section('meta_keywords', 'frequently asked questions, faq, how to book tutor, study library, findstudyroom help')
-@section('og_title', 'FAQ - Findstudyroom')
-@section('og_description', 'Get answers to common questions about finding tutors and study libraries.')
-@section('twitter_title', 'FAQ - Findstudyroom')
-@section('twitter_description', 'Frequently asked questions about Findstudyroom.')
+@section('title', 'Frequently Asked Questions | FindStudyRoom Help Guide')
+@section('meta_description', 'Get answers to frequently asked questions about FindStudyRoom—booking study libraries, comparing reading rooms, finding tutors, and listing coaching institutes.')
+@section('meta_keywords', 'FindStudyRoom FAQ, study library questions, book reading room India, find home tutor help')
+@section('og_title', 'Frequently Asked Questions | FindStudyRoom Help Guide')
+@section('og_description', 'Get answers to frequently asked questions about FindStudyRoom—booking study libraries, comparing reading rooms, finding tutors, and listing coaching institutes.')
+@section('twitter_title', 'Frequently Asked Questions | FindStudyRoom Help Guide')
+@section('twitter_description', 'Get answers about booking study libraries, reading rooms, tutors, and coaching on FindStudyRoom.')
 
 @push('head')
 <script type="application/ld+json">
@@ -87,6 +87,8 @@ $faqSchema = [
     </div>
   </div>
 </section>
+
+@include('partials.seo-content-section')
 
 <script>
 function toggleFaq(button) {

@@ -116,4 +116,5 @@ $aboutSchema = [
     </div>
   </div>
 </section>
+@include('partials.seo-content-section')
 @endsection

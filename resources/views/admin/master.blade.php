@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
   <title>Admin Panel | Findstudyroom</title>
   <link rel="icon" type="image/svg+xml" href="{{ asset('public/uploads/fav.svg') }}">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap" rel="stylesheet">

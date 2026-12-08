@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Routing\Controller as BaseController;
 use Auth;
 use DB;
+use App\Services\SeoService;
 class WebsiteController extends BaseController
 {
 
@@ -34,13 +35,15 @@ public function website(Request $request){
     $blogs = Blog::where('status', 'published')->latest('published_at')->take(3)->get();
     $topStates = \App\Models\State::withCount('libraries')->has('libraries')->orderByDesc('libraries_count')->take(10)->get();
     $homeBanners = \App\Models\HomeBanner::where('status', 1)->withinDateRange()->orderBy('order_no', 'asc')->orderBy('id', 'asc')->get();
-    return view('website', compact('library', 'tutors', 'blogs', 'topStates', 'homeBanners'));
+    $seo = SeoService::forHome(Library::count(), \App\Models\Tutor::count(), $topStates);
+    return view('website', compact('library', 'tutors', 'blogs', 'topStates', 'homeBanners', 'seo'));
 }
 
 public function blogIndex()
 {
     $blogs = Blog::where('status', 'published')->latest('published_at')->get();
-    return view('blogs.index', compact('blogs'));
+    $seo = SeoService::forBlogListing($blogs);
+    return view('blogs.index', compact('blogs', 'seo'));
 }
 
 public function blogDetails($slug)
@@ -49,7 +52,15 @@ public function blogDetails($slug)
         ->where('status', 'published')
         ->firstOrFail();
 
-    return view('blogs.show', compact('blog'));
+    $relatedBlogs = Blog::where('status', 'published')
+        ->where('id', '!=', $blog->id)
+        ->latest('published_at')
+        ->take(3)
+        ->get();
+
+    $seo = SeoService::forBlogDetail($blog, $relatedBlogs);
+
+    return view('blogs.show', compact('blog', 'relatedBlogs', 'seo'));
 }
 
 public function libraryDetails(Request $request)
@@ -86,11 +97,13 @@ public function libraryDetails(Request $request)
         \App\Models\LibraryView::recordVisit($library->id, $request, 'view');
     } catch (\Exception $e) {}
 
+    $seo = SeoService::forLibraryDetail($library);
+
     if ($library && $library->is_verified) {
-        return view('verified-library', compact('library', 'nearbyLibraries', 'similarLibraries'));
+        return view('verified-library', compact('library', 'nearbyLibraries', 'similarLibraries', 'seo'));
     }
     
-    return view('singlelibrary', compact('library', 'nearbyLibraries', 'similarLibraries'));
+    return view('singlelibrary', compact('library', 'nearbyLibraries', 'similarLibraries', 'seo'));
 }
 
 public function trackClick(Request $request)
@@ -119,8 +132,10 @@ public function allLibraries()
     $states = \App\Models\State::with('districts')
         ->withCount('libraries')
         ->get();
+
+    $seo = SeoService::forAllLibraries($libraries->count(), $states);
     
-    return view('all-libraries', compact('libraries', 'states'));
+    return view('all-libraries', compact('libraries', 'states', 'seo'));
 }
 
 public function stateLibraries($slug)
@@ -161,8 +176,10 @@ public function stateLibraries($slug)
     $states = \App\Models\State::with('districts')
         ->withCount('libraries')
         ->get();
+
+    $seo = SeoService::forStateLibraries($state, $libraries, $districts);
     
-    return view('state-libraries', compact('state', 'libraries', 'librariesByDistrict', 'states', 'districts'));
+    return view('state-libraries', compact('state', 'libraries', 'librariesByDistrict', 'states', 'districts', 'seo'));
 }
 
 public function districtLibraries($slug)
@@ -197,14 +214,17 @@ public function districtLibraries($slug)
     $allStates = \App\Models\State::with('districts')
         ->withCount('libraries')
         ->get();
+
+    $seo = SeoService::forDistrictLibraries($district, $state, $libraries, $districts);
     
-    return view('district-libraries', compact('district', 'state', 'libraries', 'districts', 'allStates'));
+    return view('district-libraries', compact('district', 'state', 'libraries', 'districts', 'allStates', 'seo'));
 }
 
 public function allTutors()
 {
     $tutors = \App\Models\Tutor::latest()->get();
-    return view('all-tutors', compact('tutors'));
+    $seo = SeoService::forAllTutors($tutors);
+    return view('all-tutors', compact('tutors', 'seo'));
 }
 
 public function tutorDetails($identifier)
@@ -221,7 +241,9 @@ public function tutorDetails($identifier)
         abort(404);
     }
 
-    return view('single-tutor', compact('tutor'));
+    $seo = SeoService::forTutorDetail($tutor);
+
+    return view('single-tutor', compact('tutor', 'seo'));
 }
 
 public function loadMoreLibraries(Request $request)
@@ -263,8 +285,22 @@ public function getStateLibraries(Request $request)
 
 public function about()
 {
-   
-    return view('static.about');
+    $seo = SeoService::forStaticPage('about', [
+        'title' => 'About Us | FindStudyRoom - Study Libraries & Tutors',
+        'description' => 'Learn about FindStudyRoom. We connect students with verified study libraries, reading rooms, tutors, and coaching institutes across India.',
+        'focus_keyword' => 'about FindStudyRoom',
+        'secondary_keywords' => 'find tutors, study libraries in India, coaching institutes',
+        'canonical' => route('about'),
+        'schemas' => [
+            SeoService::organizationSchema(),
+            SeoService::breadcrumbSchema([
+                ['name' => 'Home', 'url' => url('/')],
+                ['name' => 'About Us', 'url' => route('about')],
+            ]),
+        ],
+    ], '/about');
+
+    return view('static.about', compact('seo'));
 }
 
 
@@ -338,10 +374,17 @@ public function about()
         }
         $tutors = $tutorsQuery->latest()->get();
 
+        $seo = SeoService::forNoindexPage(
+            'Search Results | FindStudyRoom',
+            'Search verified study libraries, reading rooms, and tutors across India on FindStudyRoom.',
+            route('search')
+        );
+
         return view('search-results', [
             'libraries' => $libraries,
             'tutors' => $tutors,
-            'query' => $queryStr
+            'query' => $queryStr,
+            'seo' => $seo,
         ]);
     }
 
@@ -411,10 +454,12 @@ public function about()
 
         $coachings = $query->orderBy('id', 'asc')->paginate(12)->withQueryString();
 
-        $cities = \App\Models\Coaching::where('status', 1)->whereNotNull('city')->where('city', '!=', '')->distinct()->orderBy('city')->pluck('city');
-        $categories = \App\Models\Coaching::where('status', 1)->whereNotNull('coaching_type')->where('coaching_type', '!=', '')->distinct()->orderBy('coaching_type')->pluck('coaching_type');
+        $cities = \App\Models\Coaching::where('status', 1)->withinDateRange()->whereNotNull('city')->where('city', '!=', '')->distinct()->orderBy('city')->pluck('city');
+        $categories = \App\Models\Coaching::where('status', 1)->withinDateRange()->whereNotNull('coaching_type')->where('coaching_type', '!=', '')->distinct()->orderBy('coaching_type')->pluck('coaching_type');
 
-        return view('website.sports-and-hobby', compact('coachings', 'cities', 'categories'));
+        $seo = SeoService::forCoachingListing($coachings, $request->city, $request->category, $request->search);
+
+        return view('website.sports-and-hobby', compact('coachings', 'cities', 'categories', 'seo'));
     }
 
     public function showCoaching($slug)
@@ -461,6 +506,8 @@ public function about()
             })
             ->orderBy('order_no', 'asc')->get();
 
-        return view('the-movement', compact('commandoClasses', 'instructors', 'schedules', 'plans', 'galleries', 'coaching'));
+        $seo = SeoService::forCoachingDetail($coaching, $commandoClasses, $instructors, $plans);
+
+        return view('the-movement', compact('commandoClasses', 'instructors', 'schedules', 'plans', 'galleries', 'coaching', 'seo'));
     }
 }

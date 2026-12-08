@@ -1,20 +1,7 @@
 @extends('master')
 
 @php
-use Illuminate\Support\Str;
 use App\Services\ImageService;
-
-// Enhanced SEO Location Strategy
-$seoLocation = $library->district->name ?? $library->state->name ?? 'Your Area';
-$shortLocation = Str::limit($library->location ?? $seoLocation, 40);
-
-// Compelling Meta Description for CTR
-$baseDesc = $library->descriptions ? strip_tags($library->descriptions) : "Looking for the best study room? Join {$library->name} in {$seoLocation}. Premium seating, high-speed Wi-Fi, and a peaceful environment. Check fees and book your visit today!";
-$libraryDescriptionShort = Str::limit($baseDesc, 155, '...');
-
-$ogImage = !empty($library->images) && count($library->images) > 0 
-    ? asset('storage/app/public/'.$library->images[0]) 
-    : ImageService::getLibraryImage();
 
 $allImages = [];
 if (!empty($library->images) && is_array($library->images)) {
@@ -23,61 +10,7 @@ if (!empty($library->images) && is_array($library->images)) {
 if (!empty($library->image_gallery) && is_array($library->image_gallery)) {
     $allImages = array_merge($allImages, $library->image_gallery);
 }
-
-$openingHours = ($library->open_time && $library->close_time)
-    ? 'Mo-Su '.date('H:i', strtotime($library->open_time)).'-'.date('H:i', strtotime($library->close_time))
-    : null;
-
-$librarySchema = [
-    '@context' => 'https://schema.org',
-    '@type' => 'Library',
-    'name' => $library->name,
-    'description' => $libraryDescriptionShort,
-    'image' => $ogImage,
-    'url' => url()->current(),
-    'telephone' => $library->phone,
-    'address' => [
-        '@type' => 'PostalAddress',
-        'streetAddress' => $shortLocation,
-        'addressLocality' => $library->district->name ?? '',
-        'addressRegion' => $library->state->name ?? '',
-        'postalCode' => $library->pincode,
-    ],
-    'geo' => [
-        '@type' => 'GeoCoordinates',
-        'latitude' => $library->latitude,
-        'longitude' => $library->longitude,
-    ],
-];
-if ($openingHours) {
-    $librarySchema['openingHours'] = $openingHours;
-}
-if ($library->rating) {
-    $librarySchema['aggregateRating'] = [
-        '@type' => 'AggregateRating',
-        'ratingValue' => $library->rating,
-        'reviewCount' => rand(15, 150), // Fallback if no real count exists
-        'bestRating' => '5',
-        'worstRating' => '1'
-    ];
-}
 @endphp
-
-@section('title', $library->name . ' - Best Study Library in ' . $seoLocation . ' | Fees & Reviews')
-@section('meta_description', $libraryDescriptionShort)
-@section('meta_keywords', $library->name . ', best study library in ' . $seoLocation . ', study room, library membership, ' . $shortLocation . ', library booking')
-@section('og_title', $library->name . ' - Best Study Library in ' . $seoLocation)
-@section('og_description', $libraryDescriptionShort)
-@section('twitter_title', $library->name . ' - Study Library in ' . $seoLocation)
-@section('twitter_description', $libraryDescriptionShort)
-
-@section('canonical', route('library.details', $library->slug ?? $library->id))
-
-@push('head')
-<script type="application/ld+json">
-{!! json_encode($librarySchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
-</script>
-@endpush
 
 @section('content')
 
@@ -628,6 +561,8 @@ if ($library->rating) {
     <!-- </div> -->
 
 </section>
+
+@include('partials.seo-content-section')
 
 @endsection
 

@@ -1,5 +1,28 @@
 User-agent: *
+Allow: /
+Allow: /all-libraries
+Allow: /libraries/
+Allow: /library/
+Allow: /all-tutors
+Allow: /tutor/
+Allow: /sports-and-hobby
+Allow: /coaching/
+Allow: /blog
 Disallow: /admin
+Disallow: /seo-pages
+Disallow: /coaching/login
+Disallow: /coaching/dashboard
+Disallow: /coaching/profile
+Disallow: /coaching/leads
+Disallow: /coaching/classes
+Disallow: /coaching/instructors
+Disallow: /coaching/schedules
+Disallow: /coaching/plans
+Disallow: /coaching/gallery
+Disallow: /auth/
+Disallow: /student/
+Disallow: /tutor/dashboard
+Disallow: /search
 
 # Sitemap reference for search engines
 Sitemap: https://findstudyroom.com/sitemap.xml

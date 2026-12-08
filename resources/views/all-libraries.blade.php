@@ -18,8 +18,8 @@ $allLibDesc = 'Browse the best study libraries and study rooms near you. View ve
 <!-- Hero Section -->
 <section class="pt-28 pb-8 px-6 bg-gradient-to-r from-blue-50 to-teal-50">
     <div class="max-w-7xl mx-auto">
-        <h1 class="text-4xl font-bold text-gray-900 mb-2">📚 Discover Study Rooms & Libraries</h1>
-        <p class="text-lg text-gray-600">Find the perfect study space near you with verified reviews and real-time availability</p>
+        <h1 class="text-4xl font-bold text-gray-900 mb-2">{{ $seo['h1'] ?? 'Discover Study Rooms & Libraries' }}</h1>
+        <p class="text-lg text-gray-600">{{ $seo['intro'] ?? 'Find the perfect study space near you with verified reviews and real-time availability' }}</p>
     </div>
 </section>
 
@@ -255,6 +255,8 @@ $allLibDesc = 'Browse the best study libraries and study rooms near you. View ve
         </button>
     </section>
 @endif
+
+@include('partials.seo-content-section')
 
 @endsection
 
