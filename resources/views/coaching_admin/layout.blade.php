@@ -70,22 +70,22 @@
         .brand-logo {
             width: 44px;
             height: 44px;
+            flex-shrink: 0;
             border-radius: 12px;
             object-fit: cover;
             border: 2px solid rgba(13, 148, 136, 0.5);
-            background: #fff;
+            background: #0f172a;
         }
 
         .brand-name {
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
             color: #fff;
-            line-height: 1.2;
+            line-height: 1.25;
             margin: 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            white-space: normal;
+            word-break: break-word;
         }
 
         .brand-sub {
@@ -294,6 +294,27 @@
             background-color: #131d32 !important;
         }
 
+        .form-control-dark::placeholder {
+            color: #94a3b8 !important;
+            opacity: 1;
+        }
+
+        input[type="date"].form-control-dark::-webkit-calendar-picker-indicator {
+            filter: invert(0.85);
+            cursor: pointer;
+        }
+
+        .text-muted,
+        .text-secondary {
+            color: #94a3b8 !important;
+        }
+
+        .dropdown-menu-dark .dropdown-header {
+            color: #e2e8f0 !important;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+
         /* STAT BADGES */
         .badge-status-new { background: #0284c7; color: #fff; }
         .badge-status-contacted { background: #3b82f6; color: #fff; }
@@ -315,7 +336,7 @@
     </style>
     @stack('styles')
 </head>
-<body>
+<body data-bs-theme="dark">
 
     <!-- SIDEBAR -->
     <aside class="coaching-sidebar" id="coachingSidebar">
@@ -329,9 +350,15 @@
         </div>
         <!-- Brand Header -->
         <div class="coaching-brand">
-            <img src="{{ $currentCoaching->logo_url ?? 'https://ui-avatars.com/api/?name=Coaching&background=0d9488&color=fff' }}" alt="Logo" class="brand-logo">
+            @php
+                $fallbackAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($currentCoaching->coaching_name ?? 'C') . '&background=0d9488&color=fff&bold=true';
+            @endphp
+            <img src="{{ $currentCoaching->logo_url ?? $fallbackAvatar }}"
+                 onerror="this.onerror=null;this.src='{{ $fallbackAvatar }}';"
+                 alt="{{ $currentCoaching->coaching_name ?? 'Coaching Logo' }}"
+                 class="brand-logo">
             <div class="overflow-hidden">
-                <h5 class="brand-name text-truncate" title="{{ $currentCoaching->coaching_name ?? 'Coaching Institute' }}">
+                <h5 class="brand-name" title="{{ $currentCoaching->coaching_name ?? 'Coaching Institute' }}">
                     {{ $currentCoaching->coaching_name ?? 'Coaching Admin' }}
                 </h5>
                 <p class="brand-sub">Institute Portal</p>
@@ -465,8 +492,7 @@
                         <span class="d-none d-md-inline text-white small fw-bold">{{ auth()->user()->name }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg border-secondary">
-                        <li><h6 class="dropdown-header text-uppercase text-muted" style="font-size: 10px;">{{ $currentCoaching->coaching_name }}</h6></li>
-                        <li><a class="dropdown-item small" href="{{ route('coaching.profile') }}"><i class="fas fa-edit me-2"></i> Edit Profile</a></li>
+                        <li><h6 class="dropdown-header text-uppercase" style="font-size: 11px; color: #f8fafc;">{{ $currentCoaching->coaching_name }}</h6></li>
                         <li><a class="dropdown-item small" href="{{ route('coaching.leads.index') }}"><i class="fas fa-users me-2"></i> Leads Management</a></li>
                         <li><hr class="dropdown-divider border-secondary"></li>
                         <li><a class="dropdown-item small text-danger" href="{{ route('coaching.logout') }}"><i class="fas fa-sign-out-alt me-2"></i> Log Out</a></li>

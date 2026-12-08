@@ -27,7 +27,7 @@
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4 col-xl">
             <a href="{{ route('coaching.leads.index') }}" class="card-custom p-3 text-decoration-none d-block {{ !request('status') ? 'border-primary' : '' }}">
-                <div class="d-flex justify-content-between align-items-center text-muted small">
+                <div class="d-flex justify-content-between align-items-center small" style="color: #cbd5e1;">
                     <span class="fw-bold text-uppercase" style="font-size: 11px;">Total Leads</span>
                     <i class="fas fa-users text-primary"></i>
                 </div>
@@ -45,7 +45,7 @@
         </div>
         <div class="col-6 col-md-4 col-xl">
             <a href="{{ route('coaching.leads.index', ['status' => 'Contacted']) }}" class="card-custom p-3 text-decoration-none d-block {{ request('status') === 'Contacted' ? 'border-primary' : '' }}">
-                <div class="d-flex justify-content-between align-items-center text-muted small">
+                <div class="d-flex justify-content-between align-items-center small" style="color: #cbd5e1;">
                     <span class="fw-bold text-uppercase" style="font-size: 11px;">Contacted</span>
                     <i class="fas fa-phone-alt text-primary"></i>
                 </div>
@@ -72,11 +72,11 @@
         </div>
         <div class="col-6 col-md-4 col-xl">
             <a href="{{ route('coaching.leads.index', ['status' => 'Closed']) }}" class="card-custom p-3 text-decoration-none d-block {{ request('status') === 'Closed' ? 'border-secondary' : '' }}">
-                <div class="d-flex justify-content-between align-items-center text-secondary small">
+                <div class="d-flex justify-content-between align-items-center small" style="color: #cbd5e1;">
                     <span class="fw-bold text-uppercase" style="font-size: 11px;">Closed</span>
                     <i class="fas fa-archive"></i>
                 </div>
-                <div class="h3 fw-bold text-secondary mt-1 mb-0">{{ number_format($stats['closed']) }}</div>
+                <div class="h3 fw-bold text-white mt-1 mb-0">{{ number_format($stats['closed']) }}</div>
             </a>
         </div>
     </div>
