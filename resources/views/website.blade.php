@@ -237,7 +237,7 @@ use App\Services\ImageService;
       
       <div class="w-full max-w-md md:max-w-[300px] lg:max-w-md mx-auto md:mx-0 md:ml-auto animate-slide-up stagger-3 bg-white rounded-2xl p-5 md:p-3.5 lg:p-6 shadow-2xl">
         
-        <h2 class="text-lg md:text-base lg:text-xl font-bold text-gray-900 mb-4 md:mb-2 lg:mb-4">Find The Right Study Space</h2>
+        <h1 class="text-lg md:text-base lg:text-xl font-bold text-gray-900 mb-4 md:mb-2 lg:mb-4">Find The Right Study Space</h1>
 
         <!-- Tabs -->
         <div class="flex items-center gap-6 md:gap-4 lg:gap-6 border-b border-gray-100 mb-4 md:mb-2.5 lg:mb-4" id="searchTabs">
