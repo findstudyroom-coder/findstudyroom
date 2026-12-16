@@ -27,6 +27,8 @@ use App\Http\Controllers\Admin\SeatController;
 use App\Http\Controllers\Admin\LibraryVisitorController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Admin\SeoPageController;
+use App\Http\Controllers\Website\CoachingInstituteController as WebsiteCoachingInstituteController;
+use App\Http\Controllers\Admin\CoachingInstituteController as AdminCoachingInstituteController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -115,7 +117,12 @@ Route::get('/about', [WebsiteController::class, 'about'])->name('about');
 Route::view('/privacy-policy', 'static.privacy')->name('privacy.policy');
 Route::view('/faq', 'static.faq')->name('faq');
 Route::view('/contact-us', 'static.contact')->name('contact.us');
-Route::view('/coaching-institue', 'dummy-coaching');
+Route::get('/coaching-institue', [WebsiteCoachingInstituteController::class, 'showDefault'])->name('coaching-institute.legacy');
+Route::get('/coaching-institutes', [WebsiteCoachingInstituteController::class, 'index'])->name('coaching-institute.index');
+Route::get('/coaching-institute', [WebsiteCoachingInstituteController::class, 'showDefault'])->name('coaching-institute.default');
+Route::get('/coaching-institute/{slug}', [WebsiteCoachingInstituteController::class, 'show'])->name('coaching-institute.show');
+Route::post('/coaching-institute/{slug}/enquire', [WebsiteCoachingInstituteController::class, 'submitEnquiry'])->name('coaching-institute.enquire');
+Route::post('/coaching-institute/{slug}/review', [WebsiteCoachingInstituteController::class, 'submitReview'])->name('coaching-institute.review');
 Route::post('/contact-us', [UserController::class, 'Contactstore'])->name('contact.store');
 Route::get('/library-template-download', function () {
     $path = public_path('downloads/libraries_alwar_jaipur_template.csv');
@@ -219,6 +226,20 @@ Route::get('/bookings', [UserController::class, 'bookingindex'])->name('booking.
 // 📌 Centralized Coaching Management (Master Coachings CRUD: The Movement, The Achievers, etc.)
 Route::resource('coachings', \App\Http\Controllers\Admin\CoachingController::class);
 Route::post('/coachings/{id}/toggle-status', [\App\Http\Controllers\Admin\CoachingController::class, 'toggleStatus'])->name('coachings.toggle-status');
+
+// 📌 Separated Academic Coaching Institutes CRUD (/coaching-institue & /coaching-institute/{slug})
+Route::resource('/admin/coaching-institutes', AdminCoachingInstituteController::class)->names('coaching-institutes');
+Route::post('/admin/coaching-institutes/{id}/toggle-status', [AdminCoachingInstituteController::class, 'toggleStatus'])->name('coaching-institutes.toggle-status');
+Route::get('/admin/coaching-institutes-enquiries', [AdminCoachingInstituteController::class, 'enquiries'])->name('coaching-institutes.enquiries');
+Route::post('/admin/coaching-institutes-enquiries/{id}/status', [AdminCoachingInstituteController::class, 'updateEnquiryStatus'])->name('coaching-institutes.enquiries.status');
+Route::delete('/admin/coaching-institutes-enquiries/{id}', [AdminCoachingInstituteController::class, 'destroyEnquiry'])->name('coaching-institutes.enquiries.destroy');
+Route::get('/admin/coaching-institutes-enquiries-export', [AdminCoachingInstituteController::class, 'exportEnquiriesCsv'])->name('coaching-institutes.enquiries.export');
+Route::get('/admin/coaching-institutes-reviews', [AdminCoachingInstituteController::class, 'reviews'])->name('coaching-institutes.reviews');
+Route::post('/admin/coaching-institutes-reviews', [AdminCoachingInstituteController::class, 'storeReview'])->name('coaching-institutes.reviews.store');
+Route::put('/admin/coaching-institutes-reviews/{id}', [AdminCoachingInstituteController::class, 'updateReview'])->name('coaching-institutes.reviews.update');
+Route::post('/admin/coaching-institutes-reviews/{id}/toggle', [AdminCoachingInstituteController::class, 'toggleReviewStatus'])->name('coaching-institutes.reviews.toggle');
+Route::post('/admin/coaching-institutes-reviews/{id}/toggle-verified', [AdminCoachingInstituteController::class, 'toggleReviewVerified'])->name('coaching-institutes.reviews.toggle-verified');
+Route::delete('/admin/coaching-institutes-reviews/{id}', [AdminCoachingInstituteController::class, 'destroyReview'])->name('coaching-institutes.reviews.destroy');
 
 // 📌 Coaching Admins Management (Main Admin creates logins, resets passwords, toggles access)
 Route::resource('coachings-admins', \App\Http\Controllers\Admin\CoachingAdminManagementController::class)->names('coachings.admins');
@@ -502,6 +523,7 @@ Route::middleware(['auth', 'coaching.admin'])->prefix('coaching')->name('coachin
     Route::get('/leads-export', [\App\Http\Controllers\CoachingAdmin\LeadController::class, 'exportCsv'])->name('leads.export');
 
     // 🥋 Coaching Specific Curriculum & Content (Classes, Instructors, Schedules, Plans, Galleries)
+   
     Route::get('/classes', [\App\Http\Controllers\CoachingAdmin\CoachingContentController::class, 'classes'])->name('classes.index');
     Route::get('/instructors', [\App\Http\Controllers\CoachingAdmin\CoachingContentController::class, 'instructors'])->name('instructors.index');
     Route::get('/schedules', [\App\Http\Controllers\CoachingAdmin\CoachingContentController::class, 'schedules'])->name('schedules.index');

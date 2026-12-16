@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Blog;
 use App\Models\Coaching;
+use App\Models\CoachingInstitute;
 use App\Models\District;
 use App\Models\Library;
 use App\Models\State;
@@ -125,6 +126,19 @@ class SitemapController extends Controller
                 $urls[] = [
                     'loc' => $loc,
                     'lastmod' => optional($coaching->updated_at ?? $coaching->created_at)->toAtomString() ?: $now,
+                    'changefreq' => 'weekly',
+                    'priority' => '0.8',
+                ];
+            }
+        }
+
+        // Separated Academic Coaching Institutes
+        if (Schema::hasTable('coaching_institutes')) {
+            $urls[] = ['loc' => route('coaching-institute.index'), 'lastmod' => $now, 'changefreq' => 'daily', 'priority' => '0.9'];
+            foreach (CoachingInstitute::select('id', 'slug', 'updated_at', 'created_at')->active()->withinDateRange()->whereNotNull('slug')->get() as $inst) {
+                $urls[] = [
+                    'loc' => route('coaching-institute.show', $inst->slug),
+                    'lastmod' => optional($inst->updated_at ?? $inst->created_at)->toAtomString() ?: $now,
                     'changefreq' => 'weekly',
                     'priority' => '0.8',
                 ];

@@ -220,6 +220,36 @@
                 <i class="fas fa-search-location" style="color: #38bdf8;"></i> SEO Manager
             </a>
         </li>
+        <li class="has-dropdown {{ request()->routeIs('coaching-institutes.*') ? 'active' : '' }}">
+            <a href="javascript:void(0);" onclick="toggleDropdown('coachingInstituteDropdown', 'ciDropdownArrow')" class="dropdown-toggle">
+                <span>
+                    <i class="fas fa-university" style="color: #60a5fa;"></i> Coaching Institutes
+                </span>
+                <i class="fas fa-chevron-down dropdown-icon" id="ciDropdownArrow"></i>
+            </a>
+            <ul id="coachingInstituteDropdown" class="dropdown-menu">
+                <li class="{{ request()->routeIs('coaching-institutes.index') || request()->routeIs('coaching-institutes.edit') ? 'sub-active' : '' }}">
+                    <a href="{{ route('coaching-institutes.index') }}">
+                        <i class="fas fa-list" style="color: #60a5fa;"></i> All Institutes
+                    </a>
+                </li>
+                <li class="{{ request()->routeIs('coaching-institutes.create') ? 'sub-active' : '' }}">
+                    <a href="{{ route('coaching-institutes.create') }}">
+                        <i class="fas fa-plus-circle" style="color: #34d399;"></i> Add Institute
+                    </a>
+                </li>
+                <li class="{{ request()->routeIs('coaching-institutes.enquiries*') ? 'sub-active' : '' }}">
+                    <a href="{{ route('coaching-institutes.enquiries') }}">
+                        <i class="fas fa-inbox" style="color: #fbbf24;"></i> Institute Enquiries
+                    </a>
+                </li>
+                <li class="{{ request()->routeIs('coaching-institutes.reviews*') ? 'sub-active' : '' }}">
+                    <a href="{{ route('coaching-institutes.reviews') }}">
+                        <i class="fas fa-star" style="color: #f59e0b;"></i> Student Reviews
+                    </a>
+                </li>
+            </ul>
+        </li>
         @endif
         
         @can('users.view')
