@@ -7,6 +7,8 @@ Allow: /all-tutors
 Allow: /tutor/
 Allow: /sports-and-hobby
 Allow: /coaching/
+Allow: /coaching-institutes
+Allow: /coaching-institute/
 Allow: /blog
 Disallow: /admin
 Disallow: /seo-pages
