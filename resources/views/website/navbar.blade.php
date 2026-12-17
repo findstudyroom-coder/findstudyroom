@@ -12,10 +12,11 @@
       </div>
 
       <!-- Desktop & Tablet Nav -->
-      <div class="hidden md:flex items-center lg:absolute lg:left-0 lg:right-0 justify-center pointer-events-none">
-        <div class="pointer-events-auto flex items-center md:gap-4 lg:gap-8 whitespace-nowrap">
+      <div class="hidden md:flex flex-1 items-center justify-center px-2">
+        <div class="flex items-center md:gap-3 lg:gap-6 whitespace-nowrap">
           <a href="{{ url('/') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->is('/') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Home</a>
           <a href="{{ route('libraries.all') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->routeIs('libraries.*') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Library</a>
+          <a href="{{ route('coaching-institute.index') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->routeIs('coaching-institute.*') || request()->is('coaching-institue') || request()->is('coaching-and-schools') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Coaching &amp; Schools</a>
           <a href="{{ route('sports-hobby') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->routeIs('sports-hobby') || request()->routeIs('coaching.*') || request()->routeIs('the-movement') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Sports &amp; Hobby</a>
           <a href="{{ route('blogs.index') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->routeIs('blogs.*') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Blogs</a>
           <a href="{{ route('contact.us') }}" class="nav-link text-xs lg:text-sm font-medium {{ request()->routeIs('contact.us') ? 'text-teal-600 font-bold active' : 'text-muted hover:text-fg' }}">Contact Us</a>
@@ -69,6 +70,9 @@
   <div class="p-4 flex flex-col gap-2">
     <a href="{{ url('/') }}" onclick="toggleMobileMenu();" class="px-4 py-3 rounded-lg hover:bg-soft-teal text-fg font-medium">Home</a>
     <a href="{{ route('libraries.all') }}" onclick="toggleMobileMenu();" class="px-4 py-3 rounded-lg hover:bg-soft-teal text-fg font-medium">Library</a>
+    <a href="{{ route('coaching-institute.index') }}" onclick="toggleMobileMenu();" class="px-4 py-3 rounded-lg hover:bg-soft-teal text-fg font-medium flex items-center gap-2 {{ request()->routeIs('coaching-institute.*') || request()->is('coaching-institue') ? 'bg-soft-teal text-teal-600 font-bold' : '' }}">
+      <span>🎓 Coaching &amp; Schools</span>
+    </a>
     <a href="{{ route('sports-hobby') }}" onclick="toggleMobileMenu();" class="px-4 py-3 rounded-lg hover:bg-soft-teal text-fg font-medium flex items-center justify-between {{ request()->routeIs('sports-hobby') ? 'bg-soft-teal text-teal-600 font-bold' : '' }}">
       <div class="flex items-center gap-2">
         <span>🥋 Sports &amp; Hobby</span>

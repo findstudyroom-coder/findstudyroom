@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class CoachingInstituteController extends Controller
 {
     /**
-     * Public directory listing of separated Coaching Institutes.
+     * Public directory listing of separated Coaching Institutes with rich discovery filters & pagination.
      */
     public function index(Request $request)
     {
@@ -20,29 +20,121 @@ class CoachingInstituteController extends Controller
         $query = CoachingInstitute::active()->withinDateRange();
 
         if ($request->filled('search')) {
-            $s = trim($request->search);
+            $s = trim((string) $request->search);
             $query->where(function ($q) use ($s) {
                 $q->where('name', 'LIKE', "%{$s}%")
                   ->orWhere('city', 'LIKE', "%{$s}%")
                   ->orWhere('state', 'LIKE', "%{$s}%")
                   ->orWhere('address', 'LIKE', "%{$s}%")
-                  ->orWhere('tagline', 'LIKE', "%{$s}%");
+                  ->orWhere('tagline', 'LIKE', "%{$s}%")
+                  ->orWhere('exam_tags', 'LIKE', "%{$s}%")
+                  ->orWhere('courses', 'LIKE', "%{$s}%");
             });
         }
 
+        $selectedCities = array_values(array_filter(array_map('trim', (array) $request->input('cities', []))));
         if ($request->filled('city')) {
-            $query->where('city', $request->city);
+            $selectedCities[] = trim((string) $request->city);
+        }
+        $selectedCities = array_values(array_unique(array_filter($selectedCities)));
+        if (!empty($selectedCities)) {
+            $query->where(function ($q) use ($selectedCities) {
+                foreach ($selectedCities as $cityItem) {
+                    $q->orWhere('city', 'LIKE', "%{$cityItem}%");
+                }
+            });
         }
 
-        $institutes = $query->orderByDesc('is_featured')->orderByDesc('rating')->paginate(12)->withQueryString();
-        $cities = CoachingInstitute::active()->withinDateRange()
-            ->whereNotNull('city')->where('city', '!=', '')
-            ->distinct()->orderBy('city')->pluck('city');
+        $selectedCategories = array_values(array_filter(array_map('trim', (array) $request->input('categories', []))));
+        if ($request->filled('category')) {
+            $selectedCategories[] = trim((string) $request->category);
+        }
+        $selectedCategories = array_values(array_unique(array_filter($selectedCategories)));
+        if (!empty($selectedCategories)) {
+            $query->where(function ($q) use ($selectedCategories) {
+                foreach ($selectedCategories as $catItem) {
+                    $q->orWhere('exam_tags', 'LIKE', '%' . $catItem . '%')
+                      ->orWhere('courses', 'LIKE', '%' . $catItem . '%');
+                }
+            });
+        }
 
-        $cityClean = trim((string) $request->city);
+        if ($request->boolean('verified')) {
+            $query->where('is_verified', true);
+        }
+
+        $mode = trim((string) $request->input('mode', ''));
+        if ($mode !== '' && strtolower($mode) !== 'all') {
+            $query->where('courses', 'LIKE', '%' . $mode . '%');
+        }
+
+        $sort = trim((string) $request->input('sort', 'rating'));
+        match ($sort) {
+            'reviews' => $query->orderByDesc('review_count')->orderByDesc('rating'),
+            'name_asc' => $query->orderBy('name'),
+            'newest' => $query->orderByDesc('id'),
+            default => $query->orderByDesc('is_featured')->orderByDesc('rating')->orderByDesc('review_count'),
+        };
+
+        $feeRange = trim((string) $request->input('fee_range', ''));
+        if ($feeRange !== '' && $feeRange !== 'all') {
+            $matched = $query->get()->filter(function (CoachingInstitute $inst) use ($feeRange) {
+                $courses = is_array($inst->courses) ? $inst->courses : [];
+                $firstFeeRaw = (string) ($courses[0]['fee_label'] ?? '');
+                $digits = preg_replace('/[^\d]/', '', $firstFeeRaw);
+                if ($digits === '') {
+                    return false;
+                }
+                $amount = (int) $digits;
+                return match ($feeRange) {
+                    'under_25k' => $amount < 25000,
+                    '25k_60k' => $amount >= 25000 && $amount <= 60000,
+                    '60k_120k' => $amount > 60000 && $amount <= 120000,
+                    'above_120k' => $amount > 120000,
+                    default => true,
+                };
+            })->values();
+
+            $perPage = 12;
+            $page = max(1, (int) $request->input('page', 1));
+            $institutes = new \Illuminate\Pagination\LengthAwarePaginator(
+                $matched->forPage($page, $perPage)->values(),
+                $matched->count(),
+                $perPage,
+                $page,
+                ['path' => $request->url(), 'query' => $request->query()]
+            );
+        } else {
+            $institutes = $query->paginate(12)->withQueryString();
+        }
+
+        $activeRecords = CoachingInstitute::active()->withinDateRange()->get(['city', 'exam_tags', 'courses']);
+        $cities = $activeRecords->pluck('city')->filter()->map(fn ($c) => trim((string) $c))->unique()->sort()->values();
+        $categories = $activeRecords->flatMap(fn ($r) => is_array($r->exam_tags) ? $r->exam_tags : [])
+            ->map(fn ($t) => trim((string) $t))
+            ->filter()
+            ->unique()
+            ->values();
+        $totalCoursesCount = $activeRecords->sum(fn ($r) => is_array($r->courses) ? count($r->courses) : 0);
+
+        $cityClean = count($selectedCities) === 1 ? $selectedCities[0] : trim((string) $request->city);
+        $categoryClean = count($selectedCategories) === 1 ? $selectedCategories[0] : trim((string) $request->category);
         $canonical = $cityClean ? route('coaching-institute.index', ['city' => $cityClean]) : route('coaching-institute.index');
 
-        return view('coaching_institutes.index', compact('institutes', 'cities', 'canonical', 'cityClean'));
+        return view('coaching_institutes.index', compact(
+            'institutes',
+            'cities',
+            'categories',
+            'totalCoursesCount',
+            'canonical',
+            'cityClean',
+            'categoryClean',
+            'selectedCities',
+            'selectedCategories',
+            'mode',
+            'feeRange',
+            'sort'
+        ));
     }
 
     /**

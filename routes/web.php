@@ -120,6 +120,7 @@ Route::view('/contact-us', 'static.contact')->name('contact.us');
 Route::view('/thank-you', 'static.thank-you')->name('thank.you');
 Route::get('/coaching-institue', [WebsiteCoachingInstituteController::class, 'showDefault'])->name('coaching-institute.legacy');
 Route::get('/coaching-institutes', [WebsiteCoachingInstituteController::class, 'index'])->name('coaching-institute.index');
+Route::redirect('/coaching-and-schools', '/coaching-institutes', 301);
 Route::get('/coaching-institute', [WebsiteCoachingInstituteController::class, 'showDefault'])->name('coaching-institute.default');
 Route::get('/coaching-institute/{slug}', [WebsiteCoachingInstituteController::class, 'show'])->name('coaching-institute.show');
 Route::post('/coaching-institute/{slug}/enquire', [WebsiteCoachingInstituteController::class, 'submitEnquiry'])->name('coaching-institute.enquire');
