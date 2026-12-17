@@ -1,33 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="csrf-token" content="{{ csrf_token() }}">
-  <meta name="robots" content="{{ $seoMeta['robots'] ?? 'index, follow' }}">
-  <title>{{ $seoMeta['title'] ?? ($institute->name . ' — FindStudyRoom') }}</title>
-  <meta name="description" content="{{ $seoMeta['description'] ?? ($institute->tagline ?? '') }}">
-  <link rel="canonical" href="{{ $seoMeta['canonical'] ?? $institute->public_url }}">
-  <meta property="og:title" content="{{ $seoMeta['title'] ?? $institute->name }}">
-  <meta property="og:description" content="{{ $seoMeta['description'] ?? ($institute->tagline ?? '') }}">
-  <meta property="og:image" content="{{ $seoMeta['og_image'] ?? $institute->cover_image_url }}">
-  <meta property="og:url" content="{{ $seoMeta['canonical'] ?? $institute->public_url }}">
-  <meta property="og:type" content="website">
-  <link rel="icon" type="image/svg+xml" href="{{ asset('public/uploads/fav.svg') }}">
-  @if(!empty($seoMeta['schemas']))
-    @foreach($seoMeta['schemas'] as $schemaNode)
-      <script type="application/ld+json">{!! json_encode($schemaNode, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    @endforeach
-  @endif
+@extends('master')
 
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    globalThis.tailwind = globalThis.tailwind || {};
-    globalThis.tailwind.config = {
-      darkMode: 'class',
+@php
+use App\Services\ImageService;
+
+$seo = [
+    'title' => $seoMeta['title'] ?? ($institute->name . ' — FindStudyRoom'),
+    'description' => $seoMeta['description'] ?? ($institute->tagline ?? ''),
+    'canonical' => $seoMeta['canonical'] ?? $institute->public_url,
+    'meta_robots' => $seoMeta['robots'] ?? 'index, follow',
+    'og_title' => $seoMeta['title'] ?? $institute->name,
+    'og_description' => $seoMeta['description'] ?? ($institute->tagline ?? ''),
+    'og_image' => $seoMeta['og_image'] ?? $institute->cover_image_url,
+    'schemas' => $seoMeta['schemas'] ?? [],
+];
+@endphp
+
+@push('styles')
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      ...tailwind.config,
       theme: {
+        ...tailwind.config.theme,
         extend: {
+          ...tailwind.config.theme.extend,
           colors: {
+            ...tailwind.config.theme.extend.colors,
             'primary': '#2563EB',
             'on-primary': '#FFFFFF',
             'primary-container': '#EEF0FF',
@@ -63,10 +62,9 @@
             'full': '9999px',
           },
           fontFamily: {
-            'display': ['"Poppins"', 'sans-serif'],
+            ...tailwind.config.theme.extend.fontFamily,
             'headline': ['"Poppins"', 'sans-serif'],
             'title': ['"Inter"', 'sans-serif'],
-            'body': ['"Inter"', 'sans-serif'],
             'label': ['"Inter"', 'sans-serif'],
           },
           fontSize: {
@@ -89,13 +87,13 @@
       },
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
     html { scroll-behavior: smooth; scroll-padding-top: 84px; }
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
   </style>
-</head>
+@endpush
+
+@section('content')
 @php
     $courses = collect($institute->courses ?? []);
     $categories = $courses->pluck('category_label', 'category')->filter()->unique();
@@ -111,44 +109,8 @@
     $breakdown = $institute->rating_breakdown ?? ['5' => 78, '4' => 16, '3' => 4, '2' => 1, '1' => 1];
     $phoneHref = $institute->phone ? 'tel:' . preg_replace('/[^+\d]/', '', $institute->phone) : '#enquiry-sidebar';
 @endphp
-<body class="bg-surface text-on-surface font-body antialiased min-h-screen overflow-x-hidden pb-20 lg:pb-0">
-
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-surface-container-lowest border-b border-outline-variant">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-6">
-      <div class="flex items-center gap-4 sm:gap-8 min-w-0">
-        <a href="{{ url('/') }}" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-primary text-on-primary flex items-center justify-center">
-            <span class="material-symbols-outlined text-[18px] sm:text-[20px]" aria-hidden="true">menu_book</span>
-          </div>
-          <span class="font-display text-title-md sm:text-title-lg text-on-surface truncate">FindStudyRoom</span>
-        </a>
-        <nav aria-label="Primary" class="hidden md:flex items-center gap-6">
-          <a href="{{ route('coaching-institute.index') }}" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">Coaching</a>
-          <a href="{{ route('libraries.all') }}" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">Libraries</a>
-          <a href="#results" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">Results</a>
-          <a href="#reviews" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors">Reviews</a>
-        </nav>
-      </div>
-      <div class="flex items-center md:hidden shrink-0">
-        <button id="mobile-nav-toggle" type="button" aria-label="Toggle Menu" aria-expanded="false" class="w-9 h-9 rounded-md border border-outline-variant text-on-surface flex items-center justify-center hover:bg-surface-container-low">
-          <span id="mobile-nav-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
-        </button>
-      </div>
-    </div>
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-outline-variant bg-surface-container-lowest px-4 py-3 flex flex-col gap-2">
-      <a href="{{ route('coaching-institute.index') }}" class="mobile-nav-link py-2 px-2 rounded-md font-label text-label-md text-on-surface hover:bg-surface-container-low">All Coaching Institutes</a>
-      <a href="{{ route('libraries.all') }}" class="mobile-nav-link py-2 px-2 rounded-md font-label text-label-md text-on-surface hover:bg-surface-container-low">Study Libraries</a>
-      <a href="#courses" class="mobile-nav-link py-2 px-2 rounded-md font-label text-label-md text-on-surface hover:bg-surface-container-low">Coaching Programs</a>
-      <a href="#facilities" class="mobile-nav-link py-2 px-2 rounded-md font-label text-label-md text-on-surface hover:bg-surface-container-low">Facilities</a>
-      <a href="#results" class="mobile-nav-link py-2 px-2 rounded-md font-label text-label-md text-on-surface hover:bg-surface-container-low">Results &amp; Toppers</a>
-      <a href="#reviews" class="mobile-nav-link py-2 px-2 rounded-md font-label text-label-md text-on-surface hover:bg-surface-container-low">Student Reviews</a>
-      <a href="#location" class="mobile-nav-link py-2 px-2 rounded-md font-label text-label-md text-on-surface hover:bg-surface-container-low">Location &amp; Contact</a>
-    </div>
-  </header>
-
-  <main id="top" class="max-w-[1200px] mx-auto px-3 sm:px-6 pt-2 sm:pt-3 pb-8 flex flex-col gap-6 sm:gap-8">
+<div class="bg-surface text-on-surface font-body antialiased overflow-x-hidden pb-20 lg:pb-0">
+  <div id="top" class="max-w-[1200px] mx-auto px-3 sm:px-6 pt-2 sm:pt-3 pb-8 flex flex-col gap-6 sm:gap-8">
 
     <!-- B. Institute Hero Section -->
     <section aria-label="Institute Overview" class="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm overflow-hidden">
@@ -766,19 +728,7 @@
     </section>
     @endif
 
-  </main>
-
-  <footer class="bg-surface-container-lowest border-t border-outline-variant mt-12">
-    <div class="max-w-[1200px] mx-auto px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-body-sm text-on-surface-variant">
-      <span>© {{ date('Y') }} FindStudyRoom.com — Helping students find verified coaching &amp; study spaces.</span>
-      <div class="flex items-center gap-6">
-        <a href="{{ route('coaching-institute.index') }}" class="hover:text-primary">All Institutes</a>
-        <a href="{{ route('about') }}" class="hover:text-primary">About FindStudyRoom</a>
-        <a href="{{ route('privacy.policy') }}" class="hover:text-primary">Privacy Policy</a>
-        <a href="{{ route('contact.us') }}" class="hover:text-primary">Support</a>
-      </div>
-    </div>
-  </footer>
+  </div>
 
   <!-- Course Details Modal -->
   <div id="course-details-modal" class="hidden fixed inset-0 z-50 bg-on-surface/50 p-3 sm:p-4 items-center justify-center" role="dialog" aria-modal="true">
@@ -904,29 +854,10 @@
   </div>
 
   <script>
-    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || "{{ csrf_token() }}";
     const enquireUrl = "{{ route('coaching-institute.enquire', $institute->slug) }}";
     const reviewUrl = "{{ route('coaching-institute.review', $institute->slug) }}";
     let lastLeadPayload = null;
-
-    // Mobile drawer
-    const mobileNavToggle = document.getElementById('mobile-nav-toggle');
-    const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
-    const mobileNavIcon = document.getElementById('mobile-nav-icon');
-    if (mobileNavToggle && mobileNavDrawer) {
-      mobileNavToggle.addEventListener('click', () => {
-        const isHidden = mobileNavDrawer.classList.toggle('hidden');
-        mobileNavToggle.setAttribute('aria-expanded', String(!isHidden));
-        if (mobileNavIcon) mobileNavIcon.textContent = isHidden ? 'menu' : 'close';
-      });
-      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
-        link.addEventListener('click', () => {
-          mobileNavDrawer.classList.add('hidden');
-          mobileNavToggle.setAttribute('aria-expanded', 'false');
-          if (mobileNavIcon) mobileNavIcon.textContent = 'menu';
-        });
-      });
-    }
 
     // Wishlist & Share
     const wishlistBtn = document.getElementById('wishlist-btn');
@@ -1222,7 +1153,7 @@
         const targetEl = document.querySelector(targetId);
         if (!targetEl) return;
         e.preventDefault();
-        const headerEl = document.querySelector('header');
+        const headerEl = document.querySelector('nav, header');
         const offset = (headerEl ? headerEl.offsetHeight : 64) + 16;
         const top = targetEl.getBoundingClientRect().top + window.pageYOffset - offset;
         window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
@@ -1231,6 +1162,6 @@
       });
     });
   </script>
-</body>
-</html>
+</div>
+@endsection
 
