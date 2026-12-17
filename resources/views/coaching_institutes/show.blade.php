@@ -731,49 +731,49 @@ $seo = [
   </div>
 
   <!-- Course Details Modal -->
-  <div id="course-details-modal" class="hidden fixed inset-0 z-50 bg-on-surface/50 p-3 sm:p-4 items-center justify-center" role="dialog" aria-modal="true">
-    <div class="w-full max-w-[500px] bg-surface-container-lowest rounded-lg border border-outline-variant shadow-xl overflow-hidden">
-      <div class="px-6 py-4 bg-surface border-b border-outline-variant flex items-center justify-between gap-3">
+  <div id="course-details-modal" class="hidden fixed inset-0 z-[99999] bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 items-center justify-center" role="dialog" aria-modal="true" onclick="if(event.target===this) closeCourseDetailsModal()">
+    <div class="w-full max-w-[500px] bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
         <div>
           <span id="cd-category" class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm"></span>
           <h3 id="cd-title" class="font-headline text-title-lg text-on-surface mt-1"></h3>
         </div>
-        <button id="close-course-details" type="button" class="w-8 h-8 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+        <button id="close-course-details" type="button" class="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-slate-900 flex items-center justify-center cursor-pointer">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       </div>
       <div class="p-6 flex flex-col gap-4">
-        <div class="grid grid-cols-3 gap-3 text-body-sm bg-surface p-3 rounded-md border border-outline-variant">
+        <div class="grid grid-cols-3 gap-3 text-body-sm bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div><span class="text-on-surface-variant block">Duration</span><strong id="cd-duration" class="text-on-surface"></strong></div>
           <div><span class="text-on-surface-variant block">Mode</span><strong id="cd-mode" class="text-on-surface"></strong></div>
           <div><span class="text-on-surface-variant block">Fees</span><strong id="cd-fee" class="text-primary"></strong></div>
         </div>
         <p id="cd-details" class="text-body-md text-on-surface-variant leading-relaxed"></p>
-        <div class="flex items-center justify-end gap-3 pt-2 border-t border-outline-variant">
-          <button type="button" id="cd-close-btn" class="px-4 py-2 rounded-md border border-outline-variant text-on-surface font-label text-label-md">Close</button>
-          <button type="button" id="cd-enquire-btn" class="px-5 py-2 rounded-md bg-primary text-on-primary font-label text-label-md">Enquire for This Course</button>
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
+          <button type="button" id="cd-close-btn" class="px-4 py-2 rounded-lg border border-slate-200 text-on-surface font-label text-label-md cursor-pointer">Close</button>
+          <button type="button" id="cd-enquire-btn" class="px-5 py-2 rounded-lg bg-primary text-on-primary font-label text-label-md cursor-pointer">Enquire for This Course</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Student Enquiry Modal Form -->
-  <div id="student-enquiry-modal" class="hidden fixed inset-0 z-50 bg-on-surface/50 p-3 sm:p-4 items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="desktop-modal-title">
-    <div class="w-full max-w-[520px] max-h-[90vh] overflow-y-auto bg-surface-container-lowest rounded-lg border border-outline-variant shadow-xl">
+  <div id="student-enquiry-modal" class="hidden fixed inset-0 z-[99999] bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="desktop-modal-title" onclick="if(event.target===this) closeEnquiryModal()">
+    <div class="w-full max-w-[520px] max-h-[90vh] overflow-y-auto bg-white rounded-2xl border border-slate-200 shadow-2xl">
       @if($institute->enquiry_image_url)
-        <div class="w-full h-32 bg-surface-container-low overflow-hidden border-b border-outline-variant">
+        <div class="w-full h-32 bg-surface-container-low overflow-hidden border-b border-slate-200">
           <img src="{{ $institute->enquiry_image_url }}" alt="{{ $enquiryCfg['heading'] }}" class="w-full h-full object-cover">
         </div>
       @endif
-      <div class="px-6 py-4 bg-surface border-b border-outline-variant flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <img src="{{ $institute->logo_url }}" alt="{{ $institute->name }}" class="w-10 h-10 rounded-md border border-outline-variant object-cover">
-          <div>
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="{{ $institute->logo_url }}" alt="{{ $institute->name }}" class="w-10 h-10 rounded-lg border border-slate-200 object-cover shrink-0">
+          <div class="min-w-0">
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">{{ $enquiryCfg['badge_text'] }}</span>
-            <h2 id="desktop-modal-title" class="font-headline text-title-lg text-on-surface mt-0.5">{{ $enquiryCfg['heading'] }}</h2>
+            <h2 id="desktop-modal-title" class="font-headline text-title-lg text-on-surface mt-0.5 truncate">{{ $enquiryCfg['heading'] }}</h2>
           </div>
         </div>
-        <button id="close-enquiry-modal" type="button" aria-label="Close enquiry modal" class="w-9 h-9 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-on-surface flex items-center justify-center">
+        <button id="close-enquiry-modal" type="button" aria-label="Close enquiry modal" class="w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-slate-900 flex items-center justify-center shrink-0 cursor-pointer">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
         </button>
       </div>
@@ -782,21 +782,21 @@ $seo = [
   </div>
 
   <!-- Gallery Photo Lightbox Modal -->
-  <div id="gallery-lightbox" class="hidden fixed inset-0 z-50 bg-on-surface/85 p-4 items-center justify-center" onclick="if(event.target===this) closeLightbox()">
-    <div class="max-w-3xl w-full bg-surface-container-lowest rounded-lg overflow-hidden shadow-2xl border border-outline-variant">
-      <div class="px-4 py-3 flex items-center justify-between border-b border-outline-variant">
+  <div id="gallery-lightbox" class="hidden fixed inset-0 z-[99999] bg-slate-950/85 backdrop-blur-sm p-4 items-center justify-center" onclick="if(event.target===this) closeLightbox()">
+    <div class="max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200">
+      <div class="px-4 py-3 flex items-center justify-between border-b border-slate-200">
         <h3 id="lightbox-caption" class="font-title text-title-md text-on-surface"></h3>
-        <button type="button" onclick="closeLightbox()" class="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+        <button type="button" onclick="closeLightbox()" class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 cursor-pointer">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
         </button>
       </div>
-      <img id="lightbox-img" src="" alt="Preview" class="w-full max-h-[75vh] object-contain bg-surface">
+      <img id="lightbox-img" src="" alt="Preview" class="w-full max-h-[75vh] object-contain bg-slate-50">
     </div>
   </div>
 
   <!-- Thank You & Suggested Institutes Popup -->
-  <div id="thank-you-modal" class="hidden fixed inset-0 z-50 bg-on-surface/50 p-3 sm:p-4 items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="desktop-thankyou-title">
-    <div class="w-full max-w-[560px] max-h-[90vh] overflow-y-auto bg-surface-container-lowest rounded-lg border border-outline-variant shadow-xl">
+  <div id="thank-you-modal" class="hidden fixed inset-0 z-[99999] bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="desktop-thankyou-title" onclick="if(event.target===this) closeThankYouModal()">
+    <div class="w-full max-w-[560px] max-h-[90vh] overflow-y-auto bg-white rounded-2xl border border-slate-200 shadow-2xl">
       <div class="p-6 bg-surface border-b border-outline-variant flex flex-col items-center text-center gap-3 relative">
         <button id="close-thankyou-modal" type="button" aria-label="Close popup" class="absolute top-4 right-4 w-8 h-8 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-on-surface flex items-center justify-center">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
@@ -840,7 +840,7 @@ $seo = [
   </div>
 
   <!-- Mobile Sticky Bottom Quick-Action Bar -->
-  <div class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant px-3 py-2.5 flex items-center gap-2.5 shadow-lg">
+  <div id="mobile-sticky-action-bar" class="lg:hidden fixed bottom-0 left-0 right-0 z-[9990] bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 flex items-center gap-2.5 shadow-lg">
     @if($institute->phone)
     <a href="{{ $phoneHref }}" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-md border border-primary/40 bg-surface-container-lowest text-primary font-label text-label-md">
       <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
@@ -915,12 +915,36 @@ $seo = [
       document.getElementById('courses-grid')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
+    // Portal modals & fixed bars to document.body so parent CSS transforms never offset fixed positioning
+    function mountToBody(el) {
+      if (el && el.parentElement !== document.body) {
+        document.body.appendChild(el);
+      }
+      return el;
+    }
+
+    function showModalOverlay(el) {
+      mountToBody(el);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideModalOverlay(el) {
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    mountToBody(document.getElementById('mobile-sticky-action-bar'));
+
     // Course details modal
-    const cdModal = document.getElementById('course-details-modal');
+    const cdModal = mountToBody(document.getElementById('course-details-modal'));
     let activeCourseTitle = '';
     function closeCourseDetailsModal() {
-      cdModal?.classList.add('hidden');
-      cdModal?.classList.remove('flex');
+      hideModalOverlay(cdModal);
     }
     document.querySelectorAll('.course-details-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -931,8 +955,7 @@ $seo = [
         document.getElementById('cd-mode').textContent = btn.dataset.courseMode || 'Classroom';
         document.getElementById('cd-fee').textContent = btn.dataset.courseFee || 'Enquire';
         document.getElementById('cd-details').textContent = btn.dataset.courseDetails || '';
-        cdModal?.classList.remove('hidden');
-        cdModal?.classList.add('flex');
+        showModalOverlay(cdModal);
       });
     });
     document.getElementById('close-course-details')?.addEventListener('click', closeCourseDetailsModal);
@@ -943,8 +966,9 @@ $seo = [
     });
 
     // Enquiry Modals & Real DB Submissions
-    const enquiryModal = document.getElementById('student-enquiry-modal');
-    const thankYouModal = document.getElementById('thank-you-modal');
+    const enquiryModal = mountToBody(document.getElementById('student-enquiry-modal'));
+    const thankYouModal = mountToBody(document.getElementById('thank-you-modal'));
+    const lightboxModal = mountToBody(document.getElementById('gallery-lightbox'));
     const modalCourseSelect = document.getElementById('modal-course-select');
     const modalEnquiryForm = document.getElementById('modal-enquiry-form');
 
@@ -952,22 +976,27 @@ $seo = [
       if (courseName && modalCourseSelect) {
         modalCourseSelect.value = courseName;
       }
-      enquiryModal?.classList.remove('hidden');
-      enquiryModal?.classList.add('flex');
+      showModalOverlay(enquiryModal);
     }
     function closeEnquiryModal() {
-      enquiryModal?.classList.add('hidden');
-      enquiryModal?.classList.remove('flex');
+      hideModalOverlay(enquiryModal);
     }
     function openThankYouModal() {
-      closeEnquiryModal();
-      thankYouModal?.classList.remove('hidden');
-      thankYouModal?.classList.add('flex');
+      hideModalOverlay(enquiryModal);
+      showModalOverlay(thankYouModal);
     }
     function closeThankYouModal() {
-      thankYouModal?.classList.add('hidden');
-      thankYouModal?.classList.remove('flex');
+      hideModalOverlay(thankYouModal);
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeEnquiryModal();
+        closeCourseDetailsModal();
+        closeThankYouModal();
+        closeLightbox();
+      }
+    });
 
     document.querySelectorAll('.course-enquire-btn').forEach((btn) => {
       btn.addEventListener('click', () => openEnquiryModal(btn.dataset.course));
@@ -1015,18 +1044,15 @@ $seo = [
     }
 
     function openLightbox(src, title) {
-      const lb = document.getElementById('gallery-lightbox');
+      const lb = mountToBody(document.getElementById('gallery-lightbox'));
       const img = document.getElementById('lightbox-img');
       const cap = document.getElementById('lightbox-caption');
       if (img) img.src = src;
       if (cap) cap.textContent = title || 'Gallery Preview';
-      lb?.classList.remove('hidden');
-      lb?.classList.add('flex');
+      showModalOverlay(lb);
     }
     function closeLightbox() {
-      const lb = document.getElementById('gallery-lightbox');
-      lb?.classList.add('hidden');
-      lb?.classList.remove('flex');
+      hideModalOverlay(document.getElementById('gallery-lightbox'));
     }
 
     modalEnquiryForm?.addEventListener('submit', async (e) => {

@@ -365,7 +365,7 @@
 </div>
 
 <!-- Quick Enquire Modal -->
-<div id="quickEnquireModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm p-4 items-center justify-center">
+<div id="quickEnquireModal" class="hidden fixed inset-0 z-[99999] bg-slate-950/60 backdrop-blur-sm p-4 items-center justify-center" onclick="if(event.target===this) closeQuickEnquire()">
     <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
@@ -400,6 +400,9 @@
     const qeSuccess = document.getElementById('qeSuccess');
 
     function openQuickEnquire(inst) {
+        if (qeModal && qeModal.parentElement !== document.body) {
+            document.body.appendChild(qeModal);
+        }
         document.getElementById('qeTitle').textContent = inst.name || 'Enquire Now';
         document.getElementById('qeSlug').value = inst.slug || '';
         const sel = document.getElementById('qeCourse');
@@ -414,12 +417,20 @@
         qeSuccess.classList.add('hidden');
         qeModal.classList.remove('hidden');
         qeModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
     }
 
     function closeQuickEnquire() {
         qeModal.classList.add('hidden');
         qeModal.classList.remove('flex');
+        document.body.style.overflow = '';
     }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && qeModal && !qeModal.classList.contains('hidden')) {
+            closeQuickEnquire();
+        }
+    });
 
     qeForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
