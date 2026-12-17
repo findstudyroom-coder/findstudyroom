@@ -37,6 +37,8 @@ class BookingController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', true);
+        return redirect()->back()
+            ->with('success', true)
+            ->with('google_ads_conversion', true);
     }
 }

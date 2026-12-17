@@ -74,7 +74,28 @@
     gtag('js', new Date());
 
     gtag('config', 'G-M622B2FY5Y');
+    gtag('config', 'AW-18277818134');
+
+    window.trackGoogleAdsConversion = function(value) {
+        if (typeof gtag === 'function') {
+            gtag('event', 'conversion', {
+                'send_to': 'AW-18277818134/Me8iCNTT59ocEJa-xYtE',
+                'value': typeof value === 'number' ? value : 1.0,
+                'currency': 'INR'
+            });
+        }
+    };
 </script>
+@if(session('google_ads_conversion') || $__env->hasSection('google_ads_conversion'))
+<!-- Event snippet for Page view conversion page -->
+<script>
+  gtag('event', 'conversion', {
+      'send_to': 'AW-18277818134/Me8iCNTT59ocEJa-xYtE',
+      'value': 1.0,
+      'currency': 'INR'
+  });
+</script>
+@endif
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
