@@ -110,7 +110,7 @@ $seo = [
     $phoneHref = $institute->phone ? 'tel:' . preg_replace('/[^+\d]/', '', $institute->phone) : '#enquiry-sidebar';
 @endphp
 <div class="bg-surface text-on-surface font-body antialiased overflow-x-hidden pb-20 lg:pb-0">
-  <div id="top" class="max-w-[1200px] mx-auto px-3 sm:px-6 pt-2 sm:pt-3 pb-8 flex flex-col gap-6 sm:gap-8">
+  <div id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col gap-6 sm:gap-8">
 
     <!-- B. Institute Hero Section -->
     <section aria-label="Institute Overview" class="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm overflow-hidden">
