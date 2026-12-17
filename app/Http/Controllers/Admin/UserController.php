@@ -87,7 +87,9 @@ public function store(Request $request)
             'type'     => 'contact_form', // identify source
         ]);
 
-        return back()->with('success', 'Your query has been submitted successfully!');
+        return back()
+            ->with('success', 'Your query has been submitted successfully!')
+            ->with('google_ads_conversion', true);
     }
 
 

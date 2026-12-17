@@ -1035,6 +1035,7 @@ $seo = [
       lastLeadPayload = payload;
       try {
         await sendEnquiry(enquireUrl, payload);
+        if (window.trackGoogleAdsConversion) window.trackGoogleAdsConversion();
         modalEnquiryForm.reset();
         openThankYouModal();
       } catch (err) {
@@ -1050,6 +1051,7 @@ $seo = [
       lastLeadPayload = payload;
       try {
         await sendEnquiry(enquireUrl, payload);
+        if (window.trackGoogleAdsConversion) window.trackGoogleAdsConversion();
         desktopSuccess?.classList.remove('hidden');
         desktopForm.reset();
         openThankYouModal();

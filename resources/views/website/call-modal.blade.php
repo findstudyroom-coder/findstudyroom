@@ -300,6 +300,9 @@
         })
         .then(res => res.json().catch(() => ({})))
         .then(data => {
+            if (data && data.status === 'success' && window.trackGoogleAdsConversion) {
+                window.trackGoogleAdsConversion();
+            }
             // Save user details in localStorage
             try {
                 localStorage.setItem('findstudy_lead_user', JSON.stringify({ name: name, phone: phone }));

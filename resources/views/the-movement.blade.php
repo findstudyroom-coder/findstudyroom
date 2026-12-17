@@ -1064,6 +1064,7 @@
                     return data;
                 })
                 .then(data => {
+                    if (window.trackGoogleAdsConversion) window.trackGoogleAdsConversion();
                     if (successBox) {
                         successBox.classList.remove('hidden');
                         successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

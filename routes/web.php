@@ -117,6 +117,7 @@ Route::get('/about', [WebsiteController::class, 'about'])->name('about');
 Route::view('/privacy-policy', 'static.privacy')->name('privacy.policy');
 Route::view('/faq', 'static.faq')->name('faq');
 Route::view('/contact-us', 'static.contact')->name('contact.us');
+Route::view('/thank-you', 'static.thank-you')->name('thank.you');
 Route::get('/coaching-institue', [WebsiteCoachingInstituteController::class, 'showDefault'])->name('coaching-institute.legacy');
 Route::get('/coaching-institutes', [WebsiteCoachingInstituteController::class, 'index'])->name('coaching-institute.index');
 Route::get('/coaching-institute', [WebsiteCoachingInstituteController::class, 'showDefault'])->name('coaching-institute.default');

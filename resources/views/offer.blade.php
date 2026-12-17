@@ -1297,6 +1297,7 @@
     } catch(e) {}
 
     setTimeout(() => {
+      if (window.trackGoogleAdsConversion) window.trackGoogleAdsConversion();
       btnText.textContent = 'Enquiry Registered!';
       btnSpinner.classList.add('hidden');
       successMsg.classList.remove('hidden');
