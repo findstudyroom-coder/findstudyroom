@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   @php
     $yieldRaw = fn (string $key, string $default = '') => trim(html_entity_decode((string) ($__env->yieldContent($key) ?: $default), ENT_QUOTES, 'UTF-8'));
     $seoData = $seo ?? [];
@@ -105,6 +106,7 @@
       }
     }
   </script>
+  @stack('styles')
   <style>
     :root {
       --bg: #FAFAF8;
