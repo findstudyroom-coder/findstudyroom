@@ -2,440 +2,641 @@
 
 @php
 use App\Services\ImageService;
-$allLibDesc = 'Browse the best study libraries and study rooms near you. View verified reviews, fees, amenities like AC and Wi-Fi, and book your free visit today!';
+$hasFilters = !empty($selectedState) || !empty($selectedDistrict) || request()->anyFilled(['search', 'state', 'city', 'area', 'max_budget', 'budget_tier', 'facilities', 'types', 'min_rating', 'verified']);
+$selectedFacilities = (array) request('facilities', []);
+$selectedTypes = (array) request('types', []);
+$stateIcons = ['fort', 'account_balance', 'apartment', 'temple_hindu', 'location_city', 'domain'];
 @endphp
 
-@section('title', 'All Study Libraries - Browse Best Study Rooms Near You | Findstudyroom')
-@section('meta_description', $allLibDesc)
-@section('meta_keywords', 'study library, library membership, best study room, local study space, library list')
-@section('og_title', 'All Study Libraries - Browse Best Study Rooms Near You')
-@section('og_description', $allLibDesc)
-@section('twitter_title', 'All Study Libraries - Browse Best Study Rooms Near You')
-@section('twitter_description', $allLibDesc)
+@push('styles')
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Poppins:wght@500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+<script>
+  tailwind.config = {
+    ...tailwind.config,
+    theme: {
+      ...tailwind.config.theme,
+      extend: {
+        ...tailwind.config.theme.extend,
+        colors: {
+          ...tailwind.config.theme.extend.colors,
+          'primary': '#2563EB',
+          'on-primary': '#FFFFFF',
+          'primary-container': '#DBE1FF',
+          'on-primary-container': '#00174B',
+          'primary-soft': '#EEF0FF',
+          'secondary': '#22C55E',
+          'on-secondary': '#002109',
+          'secondary-container': '#C5FFC9',
+          'on-secondary-container': '#003915',
+          'secondary-text': '#006E2F',
+          'warning': '#F59E0B',
+          'on-warning': '#2A1700',
+          'warning-container': '#FFEEDE',
+          'on-warning-container': '#472A00',
+          'surface': '#F8FAFC',
+          'on-surface': '#0F172A',
+          'surface-card': '#FFFFFF',
+          'on-surface-card': '#0F172A',
+          'on-surface-muted': '#64748B',
+          'surface-subtle': '#F1F5F9',
+          'outline': '#E2E8F0',
+          'outline-strong': '#CBD5E1',
+        },
+        borderRadius: {
+          'sm': '6px',
+          'DEFAULT': '8px',
+          'md': '12px',
+          'lg': '16px',
+          'xl': '20px',
+          'full': '9999px',
+        },
+        spacing: {
+          'xs': '4px',
+          'sm': '8px',
+          'md': '16px',
+          'lg': '24px',
+          'xl': '32px',
+          '2xl': '48px',
+          '3xl': '64px',
+        },
+        fontFamily: {
+          ...tailwind.config.theme.extend.fontFamily,
+          'headline': ['"Poppins"', 'sans-serif'],
+          'title': ['"Poppins"', 'sans-serif'],
+          'label': ['"Inter"', 'sans-serif'],
+          'mono': ['"Source Code Pro"', 'monospace'],
+        },
+        fontSize: {
+          'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+          'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+          'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+          'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+          'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+          'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+          'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+          'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+          'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+          'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+</style>
+@endpush
 
 @section('content')
+<div id="top" class="bg-surface text-on-surface font-body antialiased flex flex-col">
 
-<!-- Hero Section -->
-<section class="pt-28 pb-8 px-6 bg-gradient-to-r from-blue-50 to-teal-50">
-    <div class="max-w-7xl mx-auto">
-        <h1 class="text-4xl font-bold text-gray-900 mb-2">{{ $seo['h1'] ?? 'Discover Study Rooms & Libraries' }}</h1>
-        <p class="text-lg text-gray-600">{{ $seo['intro'] ?? 'Find the perfect study space near you with verified reviews and real-time availability' }}</p>
-    </div>
-</section>
-
-<!-- State-wise Library Grid Section -->
-<section class="px-6 py-12 bg-gradient-to-b from-white to-gray-50">
-    <div class="max-w-7xl mx-auto">
-        <h2 class="text-2xl font-bold text-gray-900 mb-8">🗺️ Browse Libraries by State</h2>
-        
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-12">
-            <!-- All Libraries Card -->
-            <button id="allStatesBtn" class="state-card active bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl p-6 text-center hover:shadow-lg transition-all duration-300 border-2 border-blue-600" data-state-id="all">
-                <div class="text-3xl mb-2">🌍</div>
-                <div class="font-bold text-lg">All Libraries</div>
-                <div class="text-sm opacity-90 mt-1">{{ count($libraries) }} libraries</div>
-            </button>
-
-            <!-- State Cards -->
-            @forelse($states as $state)
-                <a href="{{ route('libraries.state', \Illuminate\Support\Str::slug($state->name)) }}" class="state-card bg-white text-gray-900 rounded-xl p-6 text-center hover:shadow-lg transition-all duration-300 border-2 border-gray-200 hover:border-teal-500 cursor-pointer">
-                    <div class="text-3xl mb-2">📍</div>
-                    <div class="font-bold text-lg line-clamp-2">{{ $state->name }}</div>
-                    <div class="text-sm text-gray-500 mt-1">{{ $state->libraries_count }} libraries</div>
-                </a>
-            @empty
-                <div class="col-span-full text-center text-gray-500">
-                    No states available
-                </div>
-            @endforelse
-        </div>
-    </div>
-</section>
-
-<!-- Statistics Section -->
-<section class="px-6 py-12 bg-white border-b">
-    <div class="max-w-7xl mx-auto">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <!-- Stat 1: Verified Libraries -->
-            <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 text-center">
-                <div class="text-3xl font-bold text-blue-600 mb-2">250+</div>
-                <div class="text-sm font-semibold text-blue-900">Verified Libraries</div>
-                <div class="text-xs text-blue-700 mt-1">📚</div>
-            </div>
-
-            <!-- Stat 2: Available Seats -->
-            <div class="bg-gradient-to-br from-teal-50 to-teal-100 rounded-2xl p-6 text-center">
-                <div class="text-3xl font-bold text-teal-600 mb-2">18K+</div>
-                <div class="text-sm font-semibold text-teal-900">Available Seats</div>
-                <div class="text-xs text-teal-700 mt-1">💺</div>
-            </div>
-
-            <!-- Stat 3: Avg Rating -->
-            <div class="bg-gradient-to-br from-yellow-50 to-orange-100 rounded-2xl p-6 text-center">
-                <div class="text-3xl font-bold text-orange-600 mb-2">4.8/5</div>
-                <div class="text-sm font-semibold text-orange-900">Avg Student Rating</div>
-                <div class="text-xs text-orange-700 mt-1">⭐</div>
-            </div>
-
-            <!-- Stat 4: 24/7 Access -->
-            <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-6 text-center">
-                <div class="text-3xl font-bold text-purple-600 mb-2">24/7</div>
-                <div class="text-sm font-semibold text-purple-900">Access Availability</div>
-                <div class="text-xs text-purple-700 mt-1">🕐</div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Filters Section -->
-<!-- <section class="px-6 py-8 bg-gray-50 sticky top-16 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto">
-        <div class="flex flex-wrap gap-2 items-center overflow-x-auto pb-2">
-            <button class="filter-btn active bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap" data-filter="all">
-                🎯 All Filters
-            </button>
-            <button class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-semibold border border-gray-300 hover:bg-gray-100 transition whitespace-nowrap" data-filter="ac">
-                ❄️ AC Rooms
-            </button>
-            <button class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-semibold border border-gray-300 hover:bg-gray-100 transition whitespace-nowrap" data-filter="wifi">
-                📶 High-speed WiFi
-            </button>
-            <button class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-semibold border border-gray-300 hover:bg-gray-100 transition whitespace-nowrap" data-filter="silent">
-                🔇 Silent Zone
-            </button>
-            <button class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-semibold border border-gray-300 hover:bg-gray-100 transition whitespace-nowrap" data-filter="girls">
-                👩 Girls-only Zone
-            </button>
-            <button class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-semibold border border-gray-300 hover:bg-gray-100 transition whitespace-nowrap" data-filter="tea">
-                ☕ Tea/Coffee
-            </button>
-            <button class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-semibold border border-gray-300 hover:bg-gray-100 transition whitespace-nowrap" data-filter="backup">
-                🔋 Power Backup
-            </button>
-            <div class="ml-auto">
-                <select id="sortBy" class="bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-semibold border border-gray-300 hover:bg-gray-100 transition cursor-pointer whitespace-nowrap">
-                    <option value="latest">↓ Latest</option>
-                    <option value="rating">⭐ Rating</option>
-                    <option value="price-low">₹ Low to High</option>
-                    <option value="price-high">₹ High to Low</option>
-                </select>
-            </div>
-        </div>
-    </div>
-</section> -->
-
-<!-- Libraries Grid Section -->
-<section class="px-6 py-12">
-    <div class="max-w-7xl mx-auto">
-        <!-- Section Title -->
-        <div class="mb-8">
-            <h2 id="sectionTitle" class="text-2xl font-bold text-gray-900 mb-2">📚 All Libraries</h2>
-            <p id="sectionDescription" class="text-gray-600">Showing all libraries across all states</p>
+    <!-- Hero Section – Main Search -->
+    <section class="bg-gradient-to-b from-primary-soft via-primary-soft to-surface border-b border-outline py-lg sm:py-xl">
+      <div class="max-w-5xl mx-auto px-lg text-center flex flex-col items-center gap-md">
+        <div class="flex flex-col items-center gap-xs max-w-3xl">
+          <h1 class="font-headline text-display-lg-mobile sm:text-display-lg text-on-surface text-balance">
+            @if(!empty($selectedDistrict) || !empty($selectedState))
+              {{ $seo['h1'] ?? ('Best Study Libraries in ' . ($selectedDistrict->name ?? $selectedState->name)) }}
+            @else
+              Find Your Perfect Study Space
+            @endif
+          </h1>
+          <p class="font-body text-body-md sm:text-body-lg text-on-surface text-pretty max-w-2xl">
+            @if(!empty($selectedDistrict) || !empty($selectedState))
+              {{ $seo['intro'] ?? ('Compare study libraries, fees, facilities and reviews in ' . ($selectedDistrict->name ?? $selectedState->name) . '.') }}
+            @else
+              Discover the best libraries and study rooms near you. Compare facilities, prices and reviews before choosing.
+            @endif
+          </p>
         </div>
 
-        <!-- District Grouping (visible only when a state is selected) -->
-        <div id="districtGroupContainer" style="display: none;" class="mb-8">
-            <div id="districtTabs" class="flex flex-wrap gap-2 mb-6 pb-4 border-b border-gray-200 overflow-x-auto">
-                <!-- District tabs will be inserted here -->
-            </div>
+        <!-- Large Prominent Search Component -->
+        <form id="hero-search-form" method="GET" action="{{ route('libraries.all') }}" class="w-full max-w-4xl bg-surface-card border border-outline rounded-xl p-sm shadow-md flex flex-col md:flex-row items-stretch md:items-center gap-sm">
+          <div class="flex-1 flex items-center gap-sm px-md py-xs">
+            <span class="material-symbols-outlined text-primary text-headline-md shrink-0" aria-hidden="true">location_on</span>
+            <input id="hero-search-input" type="search" name="search" value="{{ request('search') }}" aria-label="Search by city, area or pincode" placeholder="Search by city, area or pincode (e.g. Alwar, Jaipur, Mukherjee Nagar)" class="w-full border-0 bg-transparent p-0 text-on-surface font-body text-body-lg placeholder:text-on-surface-muted focus:ring-0 focus:outline-none rounded-sm">
+          </div>
+
+          <div class="flex items-center gap-sm px-sm md:px-0">
+            <button id="use-location-btn" type="button" onclick="quickNearMe()" class="inline-flex items-center gap-xs px-md py-sm rounded-md bg-surface-subtle text-on-surface font-label text-label-md hover:bg-primary-soft hover:text-primary transition-colors cursor-pointer shrink-0 whitespace-nowrap">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">my_location</span>
+              <span>Near Me</span>
+            </button>
+
+            <button type="submit" class="inline-flex items-center justify-center gap-sm px-xl py-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-colors cursor-pointer shrink-0 whitespace-nowrap">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+              <span>Search</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Supporting Trust Metrics -->
+        <div class="flex flex-wrap items-center justify-center gap-lg pt-xs">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">local_library</span>
+            <span class="font-label text-label-md sm:text-label-lg text-on-surface tabular-nums">{{ number_format($totalCount) }}+ Libraries Listed</span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-primary text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">location_city</span>
+            <span class="font-label text-label-md sm:text-label-lg text-on-surface">{{ $states->count() }} States Covered</span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-secondary-text text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
+            <span class="font-label text-label-md sm:text-label-lg text-on-surface">Verified Study Spaces</span>
+          </div>
         </div>
-
-        <div id="library-container" class="grid md:grid-cols-3 lg:grid-cols-4 gap-6">
-            @forelse($libraries as $lib)
-            @php
-                $libImages = [
-                    'https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=600&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1541963463532-d68292c34b19?q=80&w=600&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=600&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=600&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1568667256549-094345857637?q=80&w=600&auto=format&fit=crop',
-                    'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=600&auto=format&fit=crop'
-                ];
-                $fallbackImage = $libImages[$loop->index % count($libImages)];
-            @endphp
-                <div class="library-card bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden group" data-facilities="{{ json_encode($lib->facilities ?? []) }}">
-                    <!-- Image Container -->
-                    <a href="{{ route('library.details',$lib->slug) }}" class="relative block overflow-hidden h-48 bg-gray-200">
-                            <img src="{{ !empty($lib->images) && count($lib->images) > 0 ? asset('storage/app/public/'.$lib->images[0]) : $fallbackImage }}"
-                                alt="{{ $lib->name }} - Study Library in {{ $lib->location ?? ($lib->city ?? 'India') }}"
-                                title="{{ $lib->name }} - Findstudyroom"
-                                onerror="this.onerror=null;this.src='{{ $fallbackImage }}'"
-                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                                loading="lazy">
-                        
-                        <!-- Verified Badge -->
-                        @if($lib->is_verified)
-                        <div class="absolute top-3 right-3 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
-                            ✓ Verified
-                        </div>
-                        @endif
-
-                        <!-- Status Badge -->
-                        <div class="absolute top-3 left-3">
-                            <span class="{{ $lib->status=='open' ? 'bg-green-500' : 'bg-red-500' }} text-white px-3 py-1 rounded-full text-xs font-semibold">
-                                {{ ucfirst($lib->status) }}
-                            </span>
-                        </div>
-                    </a>
-
-                    <!-- Content -->
-                    <div class="p-5 space-y-3">
-                        <!-- Name & Rating -->
-                        <div class="flex justify-between items-start gap-2">
-                            <h3 class="font-bold text-lg text-gray-900 line-clamp-2">
-                                {{ $lib->name }}
-                                @if($lib->is_verified)
-                                    <span class="inline-flex items-center justify-center bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded ml-1 align-middle" title="Verified Premium Library">
-                                        <svg class="w-3 h-3 mr-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.403 12.652a3 3 0 000-5.304 3 3 0 00-3.75-3.751 3 3 0 00-5.305 0 3 3 0 00-3.751 3.75 3 3 0 000 5.305 3 3 0 003.75 3.751 3 3 0 005.305 0 3 3 0 003.751-3.75zm-2.546-4.46a.75.75 0 00-1.214-.883l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"></path></svg>
-                                        VERIFIED
-                                    </span>
-                                @endif
-                            </h3>
-                            <div class="text-right">
-                                <div class="text-yellow-500 font-bold">⭐ {{ $lib->rating ?? '4.5' }}</div>
-                                <div class="text-xs text-gray-500">{{ rand(50, 200) }} reviews</div>
-                            </div>
-                        </div>
-
-                        <!-- Location -->
-                        <p class="text-gray-600 text-sm flex items-center gap-1">
-                            📍 <span class="line-clamp-1">{{ $lib->location }} - {{ $lib->pincode }}</span>
-                        </p>
-
-                        <!-- Timing -->
-                        <p class="text-gray-700 text-sm font-medium">
-                            ⏰ {{ isset($lib->open_time) ? date('h:i A', strtotime($lib->open_time)) : '09:00 AM' }} - 
-                            {{ isset($lib->close_time) ? date('h:i A', strtotime($lib->close_time)) : '09:00 PM' }}
-                        </p>
-
-                        <!-- Facilities Tags -->
-                        @if($lib->facilities && count($lib->facilities) > 0)
-                            <div class="flex flex-wrap gap-1">
-                                @foreach(array_slice($lib->facilities, 0, 2) as $facility)
-                                    <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full font-semibold">{{ $facility }}</span>
-                                @endforeach
-                                @if(count($lib->facilities) > 2)
-                                    <span class="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded-full font-semibold">+{{ count($lib->facilities) - 2 }}</span>
-                                @endif
-                            </div>
-                        @endif
-
-                        <!-- Price & CTA -->
-                        <div class="flex justify-between items-center pt-3 border-t border-gray-200">
-                            <div>
-                                @if(!empty($lib->price))
-                                    <span class="text-2xl font-bold text-teal-600">₹{{ $lib->price }}</span>
-                                    <span class="text-xs text-gray-500">/month</span>
-                                @else
-                                    <span class="text-sm text-gray-500 font-medium">Price coming soon</span>
-                                @endif
-                            </div>
-                            <a href="{{ route('library.details',$lib->slug) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
-                                View Details
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            @empty
-                <div class="col-span-full text-center py-16">
-                    <div class="text-6xl mb-4">📚</div>
-                    <h3 class="text-2xl font-bold text-gray-900 mb-2">No Libraries Found</h3>
-                    <p class="text-gray-600">Try adjusting your filters or search criteria</p>
-                </div>
-            @endforelse
-        </div>
-    </div>
-</section>
-
-<!-- Load More Section -->
-@if(count($libraries) > 0)
-    <section class="px-6 py-12 text-center">
-        <button id="loadMoreBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition">
-            Load More Libraries ↓
-        </button>
+      </div>
     </section>
-@endif
 
-@include('partials.seo-content-section')
-
-@endsection
-
-@push('scripts')
-<script>
-let allLibrariesData = @json($libraries);
-
-document.addEventListener('DOMContentLoaded', function() {
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const sortBy = document.getElementById('sortBy');
-    const loadMoreBtn = document.getElementById('loadMoreBtn');
-    let offset = 0;
-
-    // Initialize with all libraries
-    displayLibraries(allLibrariesData);
-
-    // Filter functionality
-    filterBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const filter = this.getAttribute('data-filter');
-            
-            // Update active button
-            filterBtns.forEach(b => {
-                b.classList.remove('active', 'bg-blue-600', 'text-white');
-                b.classList.add('bg-white', 'text-gray-700', 'border', 'border-gray-300');
-            });
-            
-            this.classList.add('active', 'bg-blue-600', 'text-white');
-            this.classList.remove('bg-white', 'text-gray-700', 'border', 'border-gray-300');
-            
-            // Filter libraries
-            const container = document.getElementById('library-container');
-            const libraryCards = container.querySelectorAll('.library-card');
-            
-            libraryCards.forEach(card => {
-                if (filter === 'all') {
-                    card.style.display = 'block';
-                } else {
-                    const facilities = JSON.parse(card.getAttribute('data-facilities'));
-                    const facilityMap = {
-                        'ac': 'AC',
-                        'wifi': 'WiFi',
-                        'silent': 'Silent Zone',
-                        'girls': 'Girls Zone',
-                        'tea': 'Tea/Coffee',
-                        'backup': 'Power Backup'
-                    };
-                    
-                    const hasFilter = facilities.some(f => 
-                        f.toLowerCase().includes(facilityMap[filter].toLowerCase())
-                    );
-                    
-                    card.style.display = hasFilter ? 'block' : 'none';
-                }
-            });
-        });
-    });
-
-    // Sort functionality
-    if (sortBy) {
-        sortBy.addEventListener('change', function() {
-            const sortValue = this.value;
-            const container = document.getElementById('library-container');
-            const cardsArray = Array.from(container.querySelectorAll('.library-card'));
-            
-            cardsArray.sort((a, b) => {
-                if (sortValue === 'latest') {
-                    return 0;
-                }
-                return 0;
-            });
-            
-            cardsArray.forEach(card => container.appendChild(card));
-        });
-    }
-
-    // Load More functionality
-    if (loadMoreBtn) {
-        loadMoreBtn.addEventListener('click', function() {
-            offset += 12;
-            fetch(`{{ route('libraries.loadMore') }}?offset=${offset}`)
-                .then(response => response.json())
-                .then(data => {
-                    const libraries = Array.isArray(data) ? data : (data.libraries || []);
-                    if (libraries && libraries.length > 0) {
-                        const container = document.getElementById('library-container');
-                        libraries.forEach(lib => {
-                            const card = createLibraryCard(lib);
-                            container.appendChild(card);
-                        });
-                    } else {
-                        loadMoreBtn.style.display = 'none';
-                    }
-                });
-        });
-    }
-});
-
-function displayLibraries(libraries) {
-    const container = document.getElementById('library-container');
-    container.innerHTML = '';
-    
-    if (!libraries || libraries.length === 0) {
-        container.innerHTML = `
-            <div class="col-span-full text-center py-16">
-                <div class="text-6xl mb-4">📚</div>
-                <h3 class="text-2xl font-bold text-gray-900 mb-2">No Libraries Found</h3>
-                <p class="text-gray-600">Try adjusting your filters or search criteria</p>
-            </div>
-        `;
-        return;
-    }
-    
-    libraries.forEach(lib => {
-        const card = createLibraryCard(lib);
-        container.appendChild(card);
-    });
-}
-
-function createLibraryCard(lib) {
-    const div = document.createElement('div');
-    div.className = 'library-card bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden group';
-    div.setAttribute('data-facilities', JSON.stringify(lib.facilities || []));
-    
-    const facilitiesHtml = lib.facilities ? lib.facilities.slice(0, 2).map(f => 
-        `<span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full font-semibold">${f}</span>`
-    ).join('') + (lib.facilities.length > 2 ? `<span class="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded-full font-semibold">+${lib.facilities.length - 2}</span>` : '') : '';
-    
-    const defaultImages = [
-        'https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=600&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1541963463532-d68292c34b19?q=80&w=600&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=600&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=600&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1568667256549-094345857637?q=80&w=600&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=600&auto=format&fit=crop'
-    ];
-    const defaultImage = defaultImages[(lib.id || Math.floor(Math.random() * 10)) % defaultImages.length];
-    const image = (lib.images && lib.images.length > 0) ? `/storage/app/public/${lib.images[0]}` : defaultImage;
-    const priceHtml = lib.price ? `<span class="text-2xl font-bold text-teal-600">₹${lib.price}</span><span class="text-xs text-gray-500">/month</span>` : `<span class="text-sm text-gray-500 font-medium">Price coming soon</span>`;
-    
-    div.innerHTML = `
-        <a href="/library/${lib.slug}" class="relative block overflow-hidden h-48 bg-gray-200">
-            <img src="${image}" alt="${lib.name} - Study Library" title="${lib.name} - Findstudyroom" onerror="this.onerror=null;this.src='${defaultImage}'" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" loading="lazy">
-            <div class="absolute top-3 right-3 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
-                ✓ Verified
-            </div>
-            <div class="absolute top-3 left-3">
-                <span class="${lib.status=='open' ? 'bg-green-500' : 'bg-red-500'} text-white px-3 py-1 rounded-full text-xs font-semibold">
-                    ${lib.status ? lib.status.charAt(0).toUpperCase() + lib.status.slice(1) : 'Open'}
-                </span>
-            </div>
-        </a>
-        <div class="p-5 space-y-3">
-            <div class="flex justify-between items-start gap-2">
-                <h3 class="font-bold text-lg text-gray-900 line-clamp-2">${lib.name}</h3>
-                <div class="text-right">
-                    <div class="text-yellow-500 font-bold">⭐ ${lib.rating || '4.5'}</div>
-                    <div class="text-xs text-gray-500">${Math.floor(Math.random() * 150) + 50} reviews</div>
-                </div>
-            </div>
-            <p class="text-gray-600 text-sm flex items-center gap-1">
-                📍 <span class="line-clamp-1">${lib.location} - ${lib.pincode}</span>
-            </p>
-            <p class="text-gray-700 text-sm font-medium">
-                ⏰ ${lib.open_time || '09:00 AM'} - ${lib.close_time || '09:00 PM'}
-            </p>
-            ${facilitiesHtml ? `<div class="flex flex-wrap gap-1">${facilitiesHtml}</div>` : ''}
-            <div class="flex justify-between items-center pt-3 border-t border-gray-200">
-                <div>
-                    ${priceHtml}
-                </div>
-                <a href="/library/${lib.slug}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
-                    View Details
-                </a>
-            </div>
+    <!-- Explore by Location -->
+    @if($states->isNotEmpty())
+    <section class="max-w-7xl w-full mx-auto px-lg py-lg">
+      <div class="flex items-end justify-between gap-md mb-md">
+        <div>
+          <h2 class="font-headline text-headline-md sm:text-headline-lg text-on-surface">Explore Libraries by Location</h2>
+          <p class="font-body text-body-sm sm:text-body-md text-on-surface-muted mt-xs">Find the best study spaces in your state.</p>
         </div>
-    `;
-    
-    return div;
-}
+        <div class="flex items-center gap-md shrink-0">
+          @if(!empty($selectedState))
+          <a href="{{ route('libraries.all') }}" class="font-label text-label-md text-on-surface-muted hover:text-primary underline whitespace-nowrap">
+            All India
+          </a>
+          @endif
+          @if($states->count() > 5)
+          <button id="toggle-all-states-btn" type="button" onclick="toggleAllLocations()" class="inline-flex items-center gap-xs text-primary font-label text-label-md sm:text-label-lg hover:underline shrink-0 whitespace-nowrap cursor-pointer">
+            <span id="toggle-all-states-label">View All Locations ({{ $states->count() }})</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+          @else
+          <a href="#all-libraries" class="inline-flex items-center gap-xs text-primary font-label text-label-md sm:text-label-lg hover:underline shrink-0 whitespace-nowrap">
+            <span>View All Locations</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+          @endif
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-sm">
+        @foreach($states as $idx => $st)
+        @php $isActiveState = !empty($selectedState) && $selectedState->id === $st->id; @endphp
+        <a href="{{ route('libraries.state', \Illuminate\Support\Str::slug($st->name)) }}"
+           class="group {{ ($idx >= 5 && !$isActiveState) ? 'extra-location-card hidden ' : '' }}border rounded-lg px-3 py-2.5 shadow-sm hover:shadow-md hover:border-primary transition-all flex items-center justify-between gap-2 {{ $isActiveState ? 'border-primary ring-2 ring-primary/20 bg-primary-soft/40' : 'bg-surface-card border-outline' }}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-md {{ $isActiveState ? 'bg-primary text-on-primary' : 'bg-primary-soft text-primary' }} flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">{{ $stateIcons[$idx % count($stateIcons)] }}</span>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-headline text-body-md font-semibold text-on-surface-card truncate leading-tight">{{ $st->name }}</h3>
+              <p class="font-body text-body-sm text-on-surface-muted tabular-nums leading-tight mt-0.5">{{ number_format($st->libraries_count) }} Libraries</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-primary shrink-0 group-hover:translate-x-0.5 transition-transform" aria-hidden="true">arrow_forward</span>
+        </a>
+        @endforeach
+      </div>
+    </section>
+    @endif
+
+    <!-- Popular Libraries Near You -->
+    @if($popularLibraries->isNotEmpty())
+    <section class="max-w-7xl w-full mx-auto px-lg py-xl">
+      <div class="flex items-end justify-between gap-md mb-lg">
+        <div>
+          <h2 class="font-headline text-headline-lg text-on-surface">
+            Popular Libraries {{ !empty($selectedDistrict) ? 'in ' . $selectedDistrict->name : (!empty($selectedState) ? 'in ' . $selectedState->name : 'Near You') }}
+          </h2>
+          <p class="font-body text-body-md text-on-surface-muted mt-xs">Explore student-favourite study spaces.</p>
+        </div>
+        <a href="#all-libraries" class="inline-flex items-center gap-xs text-primary font-label text-label-lg hover:underline shrink-0 whitespace-nowrap">
+          <span>See All Popular</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-md items-stretch">
+        @foreach($popularLibraries as $lib)
+          @include('partials.library-directory-card', ['lib' => $lib, 'badge' => 'verified'])
+        @endforeach
+      </div>
+    </section>
+    @endif
+
+    <!-- All Libraries – Main Listing Section -->
+    <section id="all-libraries" class="max-w-7xl w-full mx-auto px-lg py-2xl">
+      <div class="mb-lg">
+        <h2 class="font-headline text-headline-lg text-on-surface">
+          @if(!empty($selectedDistrict))
+            Explore Libraries in {{ $selectedDistrict->name }}, {{ $selectedState->name ?? ($selectedDistrict->state->name ?? '') }}
+          @elseif(!empty($selectedState))
+            Explore Libraries in {{ $selectedState->name }}
+          @else
+            Explore All Libraries
+          @endif
+        </h2>
+        <p class="font-body text-body-md text-on-surface-muted mt-xs">
+          @if(!empty($selectedState))
+            Showing verified study libraries across {{ $cities->count() }} {{ $cities->count() === 1 ? 'city' : 'cities' }} in {{ $selectedState->name }}.
+          @else
+            Discover and compare study libraries across India.
+          @endif
+        </p>
+      </div>
+
+      <!-- Top Controls Bar -->
+      <div class="bg-surface-card border border-outline rounded-lg p-md mb-lg flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+        <div class="flex items-center gap-md">
+          <span id="results-count" class="font-headline text-title-md text-on-surface tabular-nums">{{ number_format($libraries->total()) }} Libraries Listed</span>
+          @if($hasFilters)
+            <span class="px-sm py-xs rounded-full bg-primary-soft text-on-primary-container font-label text-label-sm">Filtered</span>
+          @endif
+        </div>
+
+        <form id="directory-controls-form" method="GET" action="{{ route('libraries.all') }}" class="flex flex-wrap items-center gap-sm">
+          @foreach(request()->except(['search', 'sort', 'page']) as $k => $v)
+            @if(is_array($v))
+              @foreach($v as $subV)<input type="hidden" name="{{ $k }}[]" value="{{ $subV }}">@endforeach
+            @elseif($v !== null && $v !== '')
+              <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+            @endif
+          @endforeach
+
+          <div class="relative flex items-center w-full sm:w-64">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-sm text-on-surface-muted text-title-md pointer-events-none">search</span>
+            <input name="search" type="search" value="{{ request('search') }}" aria-label="Search library by name or locality" placeholder="Search library name..." class="w-full pl-xl pr-md py-sm rounded-md border border-outline bg-surface text-on-surface font-body text-body-md placeholder:text-on-surface-muted focus:border-primary focus:outline-none">
+          </div>
+
+          <select name="sort" onchange="submitCleanControlsForm(this.form)" aria-label="Sort libraries" class="px-md py-sm rounded-md border border-outline bg-surface-card text-on-surface font-label text-label-md focus:border-primary focus:outline-none cursor-pointer">
+            <option value="popular" {{ $sort === 'popular' ? 'selected' : '' }}>Sort: Most Popular</option>
+            <option value="price-asc" {{ $sort === 'price-asc' ? 'selected' : '' }}>Price: Low to High</option>
+            <option value="price-desc" {{ $sort === 'price-desc' ? 'selected' : '' }}>Price: High to Low</option>
+            <option value="rating" {{ $sort === 'rating' ? 'selected' : '' }}>Highest Rated</option>
+          </select>
+
+          <div class="inline-flex items-center rounded-md border border-outline bg-surface-subtle p-xs">
+            <button id="view-grid-btn" type="button" aria-label="Grid view" onclick="setViewMode('grid')" class="p-xs rounded bg-surface-card text-primary shadow-sm cursor-pointer">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+            </button>
+            <button id="view-list-btn" type="button" aria-label="List view" onclick="setViewMode('list')" class="p-xs rounded text-on-surface hover:text-primary cursor-pointer">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_list</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Main Split Layout: Fixed Sidebar + 3-Column Library Grid -->
+      <div class="flex flex-col lg:flex-row items-start gap-lg">
+
+        <!-- LEFT SIDEBAR – FILTERS -->
+        <aside class="w-full lg:w-[250px] shrink-0">
+          <form id="directory-filter-form" method="GET" action="{{ route('libraries.all') }}" class="bg-surface-card border border-outline rounded-lg p-lg flex flex-col gap-lg">
+            @if(request('search'))<input type="hidden" name="search" value="{{ request('search') }}">@endif
+            @if(request('sort') && request('sort') !== 'popular')<input type="hidden" name="sort" value="{{ request('sort') }}">@endif
+
+            <div class="flex items-center justify-between border-b border-outline pb-sm">
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">tune</span>
+                <h3 class="font-headline text-title-md text-on-surface">Filters</h3>
+              </div>
+              <a href="{{ route('libraries.all') }}" class="font-label text-label-md text-primary hover:underline">Reset</a>
+            </div>
+
+            <!-- Location -->
+            <div class="flex flex-col gap-sm">
+              <h4 class="font-label text-label-lg text-on-surface">Location</h4>
+              <select id="filter-state" name="state" aria-label="Filter by State" class="w-full px-sm py-sm rounded-md border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+                <option value="">All States</option>
+                @foreach($states as $stOpt)
+                  @php $isStateSelected = (!empty($selectedState) && $selectedState->id === $stOpt->id) || strcasecmp((string) request('state'), $stOpt->name) === 0; @endphp
+                  <option value="{{ $stOpt->name }}" {{ $isStateSelected ? 'selected' : '' }}>{{ $stOpt->name }}</option>
+                @endforeach
+              </select>
+              <select id="filter-city" name="city" aria-label="Filter by City" class="w-full px-sm py-sm rounded-md border border-outline bg-surface text-on-surface font-body text-body-md focus:border-primary focus:outline-none">
+                <option value="">{{ !empty($selectedState) ? 'All Cities in ' . $selectedState->name : 'All Cities' }}</option>
+                @foreach($cities as $cOpt)
+                  <option value="{{ $cOpt->name }}" {{ strcasecmp((string) request('city'), $cOpt->name) === 0 ? 'selected' : '' }}>{{ $cOpt->name }}</option>
+                @endforeach
+              </select>
+              <input name="area" type="text" value="{{ request('area') }}" placeholder="Area (e.g. Surya Nagar)" class="w-full px-sm py-sm rounded-md border border-outline bg-surface text-on-surface font-body text-body-md placeholder:text-on-surface-muted focus:border-primary focus:outline-none">
+            </div>
+
+            <!-- Monthly Budget -->
+            <div class="flex flex-col gap-sm border-t border-outline pt-md">
+              @php $sliderVal = (int) request('max_budget', 2500) ?: 2500; @endphp
+              <div class="flex items-center justify-between">
+                <h4 class="font-label text-label-lg text-on-surface">Monthly Budget</h4>
+                <span id="budget-value-label" class="font-label text-label-sm text-primary tabular-nums">Up to ₹{{ number_format($sliderVal) }}</span>
+              </div>
+              <input id="budget-slider" name="max_budget" type="range" min="300" max="2500" step="100" value="{{ $sliderVal }}" class="w-full accent-primary cursor-pointer">
+              <div class="flex flex-col gap-xs pt-xs">
+                @foreach(['under-500' => 'Under ₹500', '500-1000' => '₹500–₹1,000', '1000-2000' => '₹1,000–₹2,000', 'above-2000' => 'Above ₹2,000'] as $tKey => $tLbl)
+                <label class="flex items-center gap-sm cursor-pointer">
+                  <input type="radio" name="budget_tier" value="{{ $tKey }}" {{ request('budget_tier') === $tKey ? 'checked' : '' }} class="text-primary focus:ring-primary">
+                  <span class="font-body text-body-md text-on-surface-muted">{{ $tLbl }}</span>
+                </label>
+                @endforeach
+              </div>
+            </div>
+
+            <!-- Facilities -->
+            <div class="flex flex-col gap-sm border-t border-outline pt-md">
+              <h4 class="font-label text-label-lg text-on-surface">Facilities</h4>
+              <div class="grid grid-cols-1 gap-xs">
+                @foreach(['AC', 'WiFi', 'Personal Seat', '24 Hours', 'CCTV', 'Parking', 'Drinking Water', 'Power Backup'] as $facOpt)
+                <label class="flex items-center gap-sm cursor-pointer">
+                  <input type="checkbox" name="facilities[]" value="{{ $facOpt }}" {{ in_array($facOpt, $selectedFacilities, true) ? 'checked' : '' }} class="rounded text-primary focus:ring-primary">
+                  <span class="font-body text-body-md text-on-surface-muted">{{ $facOpt }}</span>
+                </label>
+                @endforeach
+              </div>
+            </div>
+
+            <!-- Library Type -->
+            <div class="flex flex-col gap-sm border-t border-outline pt-md">
+              <h4 class="font-label text-label-lg text-on-surface">Library Type</h4>
+              <div class="flex flex-col gap-xs">
+                @foreach(['Boys Library', 'Girls Library', 'Co-ed Library', 'Silent Study Room'] as $typeOpt)
+                <label class="flex items-center gap-sm cursor-pointer">
+                  <input type="checkbox" name="types[]" value="{{ $typeOpt }}" {{ in_array($typeOpt, $selectedTypes, true) ? 'checked' : '' }} class="rounded text-primary focus:ring-primary">
+                  <span class="font-body text-body-md text-on-surface-muted">{{ $typeOpt }}</span>
+                </label>
+                @endforeach
+              </div>
+            </div>
+
+            <!-- Rating -->
+            <div class="flex flex-col gap-sm border-t border-outline pt-md">
+              <h4 class="font-label text-label-lg text-on-surface">Rating</h4>
+              <label class="flex items-center gap-sm cursor-pointer">
+                <input type="radio" name="min_rating" value="4" {{ request('min_rating') === '4' ? 'checked' : '' }} class="text-primary focus:ring-primary">
+                <span class="font-body text-body-md text-on-surface-muted">4+ Stars</span>
+              </label>
+              <label class="flex items-center gap-sm cursor-pointer">
+                <input type="radio" name="min_rating" value="3" {{ request('min_rating') === '3' ? 'checked' : '' }} class="text-primary focus:ring-primary">
+                <span class="font-body text-body-md text-on-surface-muted">3+ Stars</span>
+              </label>
+            </div>
+
+            <!-- Verification -->
+            <div class="flex items-center justify-between border-t border-outline pt-md">
+              <label for="verified-only" class="flex items-center gap-xs cursor-pointer">
+                <span class="material-symbols-outlined text-secondary-text text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
+                <span class="font-label text-label-md text-on-surface">Verified Libraries Only</span>
+              </label>
+              <input id="verified-only" name="verified" value="1" type="checkbox" {{ request()->boolean('verified') ? 'checked' : '' }} class="rounded text-primary focus:ring-primary cursor-pointer">
+            </div>
+
+            <!-- Reset Button -->
+            @if($hasFilters)
+            <div class="pt-sm border-t border-outline">
+              <a href="{{ route('libraries.all') }}" class="block w-full text-center py-sm px-md rounded-md border border-outline text-on-surface-muted font-label text-label-md hover:text-on-surface hover:bg-surface-subtle transition-colors">
+                Reset All Filters
+              </a>
+            </div>
+            @endif
+          </form>
+        </aside>
+
+        <!-- RIGHT CONTENT AREA – LIBRARY GRID -->
+        <div class="flex-1 w-full flex flex-col gap-lg">
+          @if($libraries->isNotEmpty())
+          <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-md items-stretch">
+            @foreach($libraries as $lib)
+              @include('partials.library-directory-card', ['lib' => $lib, 'badge' => 'verified'])
+            @endforeach
+          </div>
+          @else
+          <div class="bg-surface-card border border-outline rounded-lg p-3xl text-center flex flex-col items-center gap-md">
+            <div class="w-16 h-16 rounded-full bg-primary-soft text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">search_off</span>
+            </div>
+            <h3 class="font-headline text-title-lg text-on-surface">No Libraries Match Your Filters</h3>
+            <p class="font-body text-body-md text-on-surface-muted max-w-md">
+              Try expanding your budget range, clearing some facility checkboxes, or searching a nearby city.
+            </p>
+            <a href="{{ route('libraries.all') }}" class="px-lg py-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+              Reset All Filters
+            </a>
+          </div>
+          @endif
+
+          <!-- Pagination -->
+          @if($libraries->hasPages())
+          <div class="pt-md border-t border-outline">
+            {{ $libraries->links('pagination::tailwind') }}
+          </div>
+          @endif
+        </div>
+      </div>
+    </section>
+
+    <!-- Recently Added Libraries -->
+    @if($recentLibraries->isNotEmpty())
+    <section class="max-w-7xl w-full mx-auto px-lg py-xl">
+      <div class="flex items-end justify-between gap-md mb-lg">
+        <div>
+          <h2 class="font-headline text-headline-lg text-on-surface">Recently Added Libraries</h2>
+          <p class="font-body text-body-md text-on-surface-muted mt-xs">Freshly verified study rooms and reading halls added recently.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-md items-stretch">
+        @foreach($recentLibraries as $lib)
+          @include('partials.library-directory-card', ['lib' => $lib, 'badge' => 'new', 'hideCall' => true])
+        @endforeach
+      </div>
+    </section>
+    @endif
+
+    <!-- For Library Owners CTA Banner -->
+    <section class="max-w-7xl w-full mx-auto px-lg py-2xl">
+      <div class="rounded-xl bg-gradient-to-r from-primary to-on-primary-container p-2xl text-on-primary flex flex-col md:flex-row items-center justify-between gap-xl shadow-md">
+        <div class="flex flex-col gap-sm max-w-2xl">
+          <span class="inline-flex items-center gap-xs self-start px-md py-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">trending_up</span>
+            <span>For Library Owners</span>
+          </span>
+          <h2 class="font-headline text-headline-lg text-on-primary">Own a Library? Get More Students.</h2>
+          <p class="font-body text-body-lg text-on-primary text-pretty">
+            List your library on FindStudyRoom and connect with students searching for study spaces.
+          </p>
+        </div>
+        <a href="{{ route('offer') }}" class="inline-flex items-center justify-center gap-sm px-xl py-md rounded-md bg-secondary text-on-secondary font-label text-label-lg hover:opacity-95 transition-colors shrink-0 shadow-sm whitespace-nowrap">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_business</span>
+          <span>List Your Library</span>
+        </a>
+      </div>
+    </section>
+
+    @include('partials.seo-content-section')
+
+</div>
+
+<script>
+  function setViewMode(mode) {
+    const grid = document.getElementById('library-grid');
+    const gridBtn = document.getElementById('view-grid-btn');
+    const listBtn = document.getElementById('view-list-btn');
+    if (!grid) return;
+
+    if (mode === 'list') {
+      grid.className = 'grid grid-cols-1 gap-md';
+      grid.querySelectorAll('.lib-dir-card').forEach(el => {
+        el.classList.remove('flex-col');
+        el.classList.add('md:flex-row');
+      });
+      grid.querySelectorAll('.lib-dir-media').forEach(el => {
+        el.classList.remove('h-32');
+        el.classList.add('md:w-56', 'h-40', 'md:h-auto');
+      });
+      listBtn.className = 'p-xs rounded bg-surface-card text-primary shadow-sm cursor-pointer';
+      gridBtn.className = 'p-xs rounded text-on-surface hover:text-primary cursor-pointer';
+    } else {
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-md items-stretch';
+      grid.querySelectorAll('.lib-dir-card').forEach(el => {
+        el.classList.remove('md:flex-row');
+        el.classList.add('flex-col');
+      });
+      grid.querySelectorAll('.lib-dir-media').forEach(el => {
+        el.classList.remove('md:w-56', 'h-40', 'md:h-auto');
+        el.classList.add('h-32');
+      });
+      gridBtn.className = 'p-xs rounded bg-surface-card text-primary shadow-sm cursor-pointer';
+      listBtn.className = 'p-xs rounded text-on-surface hover:text-primary cursor-pointer';
+    }
+  }
+
+  function quickNearMe() {
+    const input = document.getElementById('hero-search-input');
+    if (input) {
+      input.value = 'Alwar';
+      input.form?.submit();
+    }
+  }
+
+  function toggleAllLocations() {
+    const extras = document.querySelectorAll('.extra-location-card');
+    const lbl = document.getElementById('toggle-all-states-label');
+    if (!extras.length) return;
+    const isHidden = extras[0].classList.contains('hidden');
+    extras.forEach(el => el.classList.toggle('hidden', !isHidden));
+    if (lbl) {
+      lbl.textContent = isHidden ? 'Show Top 5 Locations' : `View All Locations ({{ $states->count() }})`;
+    }
+  }
+
+  document.getElementById('budget-slider')?.addEventListener('input', (e) => {
+    const lbl = document.getElementById('budget-value-label');
+    if (lbl) lbl.textContent = 'Up to ₹' + parseInt(e.target.value, 10).toLocaleString('en-IN');
+  });
+
+  (function () {
+    const citiesByState = @json($citiesByState ?? []);
+    const allLibrariesUrl = @json(route('libraries.all'));
+    const allCities = @json(($allCities ?? $cities)->pluck('name')->values());
+    const stateSelect = document.getElementById('filter-state');
+    const citySelect = document.getElementById('filter-city');
+    const filterForm = document.getElementById('directory-filter-form');
+    const controlsForm = document.getElementById('directory-controls-form');
+    const heroForm = document.getElementById('hero-search-form');
+
+    function navigateCleanForm(form, keepScroll) {
+      const fd = new FormData(form);
+      const params = new URLSearchParams();
+
+      for (const [k, raw] of fd.entries()) {
+        const v = (raw || '').toString().trim();
+        if (!v) continue;
+        if (k === 'max_budget' && parseInt(v, 10) >= 2500) continue;
+        if (k === 'sort' && v === 'popular') continue;
+        params.append(k, v);
+      }
+
+      if (keepScroll) {
+        try { sessionStorage.setItem('fsr_scroll_all_libs', '1'); } catch (e) {}
+      }
+
+      const qs = params.toString();
+      window.location.href = allLibrariesUrl + (qs ? '?' + qs : '');
+    }
+
+    try {
+      if (sessionStorage.getItem('fsr_scroll_all_libs') === '1') {
+        sessionStorage.removeItem('fsr_scroll_all_libs');
+        document.getElementById('all-libraries')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    } catch (e) {}
+
+    window.submitCleanControlsForm = function (form) {
+      navigateCleanForm(form, true);
+    };
+
+    filterForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      navigateCleanForm(filterForm, true);
+    });
+
+    controlsForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      navigateCleanForm(controlsForm, true);
+    });
+
+    heroForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      navigateCleanForm(heroForm, true);
+    });
+
+    if (filterForm) {
+      let areaTimer = null;
+
+      filterForm.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach((el) => {
+        el.addEventListener('change', () => navigateCleanForm(filterForm, true));
+      });
+
+      citySelect?.addEventListener('change', () => navigateCleanForm(filterForm, true));
+
+      document.getElementById('budget-slider')?.addEventListener('change', () => {
+        navigateCleanForm(filterForm, true);
+      });
+
+      const areaInput = filterForm.querySelector('input[name="area"]');
+      areaInput?.addEventListener('input', () => {
+        clearTimeout(areaTimer);
+        areaTimer = setTimeout(() => navigateCleanForm(filterForm, true), 600);
+      });
+      areaInput?.addEventListener('change', () => {
+        clearTimeout(areaTimer);
+        navigateCleanForm(filterForm, true);
+      });
+    }
+
+    if (stateSelect && citySelect) {
+      stateSelect.addEventListener('change', () => {
+        const selectedState = stateSelect.value.trim();
+        const prevCity = citySelect.value.trim().toLowerCase();
+        const list = selectedState ? (citiesByState[selectedState] || []) : allCities;
+
+        citySelect.innerHTML = '';
+        const defOpt = document.createElement('option');
+        defOpt.value = '';
+        defOpt.textContent = selectedState ? `All Cities in ${selectedState}` : 'All Cities';
+        citySelect.appendChild(defOpt);
+
+        list.forEach((cityName) => {
+          const opt = document.createElement('option');
+          opt.value = cityName;
+          opt.textContent = cityName;
+          if (prevCity && cityName.toLowerCase() === prevCity) {
+            opt.selected = true;
+          }
+          citySelect.appendChild(opt);
+        });
+
+        navigateCleanForm(filterForm, true);
+      });
+    }
+  })();
 </script>
-@endpush
+@endsection

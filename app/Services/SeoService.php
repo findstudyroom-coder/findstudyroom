@@ -446,7 +446,7 @@ class SeoService
         $stateName = $state->name;
         $stateSlug = Str::slug($stateName);
         $canonical = route('libraries.state', $stateSlug);
-        $libCount = $libraries->count();
+        $libCount = method_exists($libraries, 'total') ? $libraries->total() : $libraries->count();
         $districtSample = $districts->take(5)->pluck('name')->implode(', ');
 
         $districtLinks = [];
@@ -466,6 +466,7 @@ class SeoService
             'canonical' => $canonical,
             'schema_type' => 'CollectionPage',
             'h1' => "Best Study Libraries & Reading Rooms in {$stateName}",
+            'intro' => "Explore {$libCount} study libraries and reading rooms across {$stateName}" . ($districtSample ? " including {$districtSample}" : '') . '.',
             'content_blocks' => [
                 [
                     'heading' => "Study Rooms & Reading Libraries Across {$stateName}",
@@ -473,13 +474,19 @@ class SeoService
                 ],
                 [
                     'heading' => "District-Wise Library Discovery in {$stateName}",
-                    'text' => "Every district in {$stateName} offers different neighborhood conveniences—from proximity to coaching corridors and hostels to 24-hour quiet halls or female-friendly study zones. Click into any district below to inspect real opening hours, street addresses, available amenities, and verified contact details.",
+                    'text' => "Every city and district in {$stateName} offers different neighborhood conveniences—from proximity to coaching corridors and hostels to 24-hour quiet halls or female-friendly study zones. Choose any city in the filter above or click a district link below to inspect real opening hours, street addresses, available amenities, and verified contact details.",
                 ],
             ],
             'faqs' => [
                 [
                     'question' => "How do I choose the best study library in {$stateName}?",
-                    'answer' => "Pick your district within {$stateName}, compare listed amenities such as AC, high-speed Wi-Fi, seating ergonomics, and shift timings, and contact the library directly to book a seat or trial visit.",
+                    'answer' => "Select your city within {$stateName} from the location filter, compare listed amenities such as AC, high-speed Wi-Fi, seating ergonomics, and shift timings, and contact the library directly to book a seat or trial visit.",
+                ],
+                [
+                    'question' => "Which cities in {$stateName} have listed study libraries?",
+                    'answer' => $districtSample
+                        ? "You can explore verified study rooms in {$stateName} across major hubs such as {$districtSample} using the city filter on this page."
+                        : "Use the city filter above to explore verified reading halls across districts in {$stateName}.",
                 ],
                 [
                     'question' => "Are full-day and half-day library shifts available in {$stateName}?",
@@ -515,7 +522,7 @@ class SeoService
         $stateName = $state->name ?? 'India';
         $citySlug = Str::slug($city);
         $canonical = route('libraries.district', $citySlug);
-        $count = $libraries->count();
+        $count = method_exists($libraries, 'total') ? $libraries->total() : $libraries->count();
 
         $localities = $libraries->pluck('location')->filter()->map(fn ($l) => Str::limit(trim($l), 30))->unique()->take(4)->implode(', ');
         $realFacilities = $libraries->flatMap(fn ($l) => is_array($l->facilities) ? $l->facilities : [])->filter()->unique()->take(6)->implode(', ');
