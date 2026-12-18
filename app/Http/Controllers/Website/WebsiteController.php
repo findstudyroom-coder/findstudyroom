@@ -120,22 +120,180 @@ public function trackClick(Request $request)
     return response()->json(['status' => 'success']);
 }
 
-public function allLibraries()
+public function allLibraries(Request $request)
 {
-    // Return all libraries with states
-    $libraries = Library::with('state','district')
-        ->orderByDesc('is_verified')
-        ->latest()
-        ->get();
-    
-    // Get all states with their library counts
-    $states = \App\Models\State::with('districts')
-        ->withCount('libraries')
+    $totalCount = Library::count();
+    $states = \App\Models\State::withCount('libraries')
+        ->having('libraries_count', '>', 0)
+        ->orderByDesc('libraries_count')
         ->get();
 
-    $seo = SeoService::forAllLibraries($libraries->count(), $states);
-    
-    return view('all-libraries', compact('libraries', 'states', 'seo'));
+    $selectedState = null;
+    if ($request->filled('state')) {
+        $stVal = trim((string) $request->state);
+        $selectedState = $states->first(fn ($s) => strcasecmp($s->name, $stVal) === 0)
+            ?? \App\Models\State::whereRaw('LOWER(name) = ?', [mb_strtolower($stVal)])->first();
+    }
+
+    $allCities = \App\Models\District::whereHas('libraries')
+        ->orderBy('name')
+        ->get(['id', 'name', 'state_id']);
+
+    $stateNameById = $states->pluck('name', 'id');
+    $citiesByState = [];
+    foreach ($allCities as $c) {
+        $sName = $stateNameById[$c->state_id] ?? null;
+        if ($sName) {
+            $citiesByState[$sName][] = $c->name;
+        }
+    }
+
+    $cities = $selectedState
+        ? $allCities->where('state_id', $selectedState->id)->values()
+        : $allCities;
+
+    $selectedDistrict = null;
+    if ($request->filled('city')) {
+        $cityVal = trim((string) $request->city);
+        $selectedDistrict = $cities->first(fn ($d) => strcasecmp($d->name, $cityVal) === 0)
+            ?? $allCities->first(fn ($d) => strcasecmp($d->name, $cityVal) === 0);
+        if ($selectedDistrict) {
+            $selectedDistrict->loadMissing('state');
+        }
+    }
+
+    $query = Library::with(['state', 'district']);
+
+    if ($request->filled('search')) {
+        $s = trim((string) $request->search);
+        $query->where(function ($q) use ($s) {
+            $q->where('name', 'LIKE', "%{$s}%")
+              ->orWhere('location', 'LIKE', "%{$s}%")
+              ->orWhere('pincode', 'LIKE', "%{$s}%")
+              ->orWhereHas('district', fn ($dq) => $dq->where('name', 'LIKE', "%{$s}%"))
+              ->orWhereHas('state', fn ($sq) => $sq->where('name', 'LIKE', "%{$s}%"));
+        });
+    }
+
+    if ($selectedState) {
+        $query->where('state_id', $selectedState->id);
+    } elseif ($request->filled('state')) {
+        $stVal = trim((string) $request->state);
+        $query->whereHas('state', fn ($sq) => $sq->where('name', $stVal));
+    }
+
+    if ($request->filled('city')) {
+        $cityVal = trim((string) $request->city);
+        $query->whereHas('district', fn ($dq) => $dq->where('name', 'LIKE', "%{$cityVal}%"));
+    }
+
+    if ($request->filled('area')) {
+        $areaVal = trim((string) $request->area);
+        $query->where('location', 'LIKE', "%{$areaVal}%");
+    }
+
+    $maxBudget = (int) $request->input('max_budget', 0);
+    if ($maxBudget > 0 && $maxBudget < 2500) {
+        $query->whereRaw('CAST(NULLIF(price, "") AS UNSIGNED) <= ?', [$maxBudget]);
+    }
+
+    $budgetTier = trim((string) $request->input('budget_tier', ''));
+    match ($budgetTier) {
+        'under-500' => $query->whereRaw('CAST(NULLIF(price, "") AS UNSIGNED) < 500'),
+        '500-1000' => $query->whereRaw('CAST(NULLIF(price, "") AS UNSIGNED) BETWEEN 500 AND 1000'),
+        '1000-2000' => $query->whereRaw('CAST(NULLIF(price, "") AS UNSIGNED) BETWEEN 1000 AND 2000'),
+        'above-2000' => $query->whereRaw('CAST(NULLIF(price, "") AS UNSIGNED) > 2000'),
+        default => null,
+    };
+
+    foreach (array_filter(array_map('trim', (array) $request->input('facilities', []))) as $fac) {
+        $query->where('facilities', 'LIKE', '%' . $fac . '%');
+    }
+
+    $selectedTypes = array_filter(array_map('trim', (array) $request->input('types', [])));
+    if (!empty($selectedTypes)) {
+        $query->where(function ($q) use ($selectedTypes) {
+            foreach ($selectedTypes as $t) {
+                $q->orWhere('descriptions', 'LIKE', '%' . $t . '%')
+                  ->orWhere('facilities', 'LIKE', '%' . $t . '%')
+                  ->orWhere('name', 'LIKE', '%' . $t . '%');
+            }
+        });
+    }
+
+    if ($request->filled('min_rating')) {
+        $query->where('rating', '>=', (float) $request->min_rating);
+    }
+
+    if ($request->boolean('verified')) {
+        $query->where('is_verified', true);
+    }
+
+    $sort = trim((string) $request->input('sort', 'popular'));
+    match ($sort) {
+        'price-asc' => $query->orderByRaw('CAST(NULLIF(price, "") AS UNSIGNED) ASC'),
+        'price-desc' => $query->orderByRaw('CAST(NULLIF(price, "") AS UNSIGNED) DESC'),
+        'rating' => $query->orderByDesc('rating')->orderByDesc('is_verified'),
+        default => $query->orderByDesc('is_verified')->orderByDesc('rating')->latest(),
+    };
+
+    $libraries = $query->paginate(16)->withQueryString();
+
+    $popularQuery = Library::with(['state', 'district']);
+    $recentQuery = Library::with(['state', 'district']);
+    if ($selectedDistrict) {
+        $popularQuery->where('city_id', $selectedDistrict->id);
+        $recentQuery->where('city_id', $selectedDistrict->id);
+    } elseif ($selectedState) {
+        $popularQuery->where('state_id', $selectedState->id);
+        $recentQuery->where('state_id', $selectedState->id);
+    }
+    $popularLibraries = $popularQuery->orderByDesc('is_verified')->orderByDesc('rating')->latest()->take(5)->get();
+    $recentLibraries = $recentQuery->latest()->take(5)->get();
+
+    if ($selectedDistrict) {
+        $stateForDistrict = $selectedDistrict->state ?? $selectedState;
+        $stateDistricts = \App\Models\District::where('state_id', $selectedDistrict->state_id)
+            ->withCount('libraries')
+            ->having('libraries_count', '>', 0)
+            ->orderByDesc('libraries_count')
+            ->get();
+        $seo = SeoService::forDistrictLibraries($selectedDistrict, $stateForDistrict, $libraries, $stateDistricts);
+    } elseif ($selectedState) {
+        $stateDistricts = \App\Models\District::where('state_id', $selectedState->id)
+            ->withCount('libraries')
+            ->having('libraries_count', '>', 0)
+            ->orderByDesc('libraries_count')
+            ->get();
+        $seo = SeoService::forStateLibraries($selectedState, $libraries, $stateDistricts);
+    } else {
+        $seo = SeoService::forAllLibraries($totalCount, $states);
+    }
+
+    if ($request->anyFilled(['search', 'city', 'area', 'max_budget', 'budget_tier', 'facilities', 'types', 'min_rating', 'verified']) || $request->filled('sort')) {
+        $seo['meta_robots'] = 'noindex, follow';
+    }
+    if ($libraries->previousPageUrl()) {
+        $seo['prev_url'] = $libraries->previousPageUrl();
+    }
+    if ($libraries->nextPageUrl()) {
+        $seo['next_url'] = $libraries->nextPageUrl();
+    }
+
+    return view('all-libraries', compact(
+        'libraries',
+        'totalCount',
+        'states',
+        'cities',
+        'allCities',
+        'citiesByState',
+        'selectedState',
+        'selectedDistrict',
+        'popularLibraries',
+        'recentLibraries',
+        'seo',
+        'sort'
+    ));
 }
 
 public function stateLibraries($slug)
